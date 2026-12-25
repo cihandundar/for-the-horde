@@ -1,56 +1,61 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { clearCart } from '@/redux/features/cardSlice';
-import { RootState } from '@/redux/store';
 
-export default function SuccessPage() {
-  const searchParams = useSearchParams();
-  const sessionId = searchParams.get('session_id');
-  const [loading, setLoading] = useState(true);
+type Status = 'loading' | 'success' | 'error';
+
+function PaymentResult() {
+  const sessionId = useSearchParams().get('session_id');
+  const [status, setStatus] = useState<Status>(sessionId ? 'loading' : 'error');
   const dispatch = useDispatch();
-  const cartItems = useSelector((state: RootState) => state.cart.items);
 
   useEffect(() => {
-    // You can verify payment status if session ID exists
-    if (sessionId) {
-      console.log('Payment session ID:', sessionId);
+    if (!sessionId) return;
 
-      // Get cart items from Redux store before clearing
-      const currentCartItems = [...cartItems];
-
-      // Clear cart after successful payment
-      dispatch(clearCart());
-
-      // Save order to localStorage for profile page
-      const order = {
-        id: sessionId,
-        orderId: sessionId.substring(0, 8) + '****',
-        date: new Date().toISOString(),
-        status: 'completed',
-        amount: currentCartItems.reduce((total: number, item: any) => {
-          const price = item.source === 'mongo' ? item.price : item.isPriceRange;
-          return total + (price * item.quantity);
-        }, 0),
-        items: currentCartItems,
-        totalItems: currentCartItems.reduce((total: number, item: any) => total + item.quantity, 0)
-      };
-
-      // Get existing orders
-      const existingOrders = JSON.parse(localStorage.getItem('orders') || '[]');
-      existingOrders.unshift(order); // Add new order at the beginning
-
-      // Keep only last 10 orders
-      const recentOrders = existingOrders.slice(0, 10);
-      localStorage.setItem('orders', JSON.stringify(recentOrders));
-    }
-    setLoading(false);
+    fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId }),
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Status ${response.status}`);
+        return response.json();
+      })
+      .then(() => {
+        // Clear once per order, so reopening this page later keeps a newer cart.
+        if (localStorage.getItem('lastClearedOrder') !== sessionId) {
+          localStorage.setItem('lastClearedOrder', sessionId);
+          dispatch(clearCart());
+        }
+        setStatus('success');
+      })
+      .catch((error) => {
+        console.error('Payment verification error:', error);
+        setStatus('error');
+      });
   }, [sessionId, dispatch]);
 
-  if (loading) {
+  if (status === 'error') {
+    return (
+      <div className="min-h-screen bg-gray-50 py-12 px-4">
+        <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-6 text-center">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">We could not verify your payment</h2>
+          <p className="text-gray-600 mb-6">
+            If you completed the payment, refresh this page in a moment. Please do not pay again before checking your orders.
+          </p>
+          <Link href="/profile" className="block w-full bg-gray-200 text-gray-800 py-3 px-4 rounded-md hover:bg-gray-300">
+            Go to Profile
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === 'loading') {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -93,7 +98,7 @@ export default function SuccessPage() {
 
           {sessionId && (
             <p className="text-sm text-gray-500 mb-6">
-              Order ID: {sessionId.substring(0, 8)}****
+              Order ID: {sessionId.slice(-8).toUpperCase()}
             </p>
           )}
 
@@ -117,3 +122,11 @@ export default function SuccessPage() {
     </div>
   );
 } 
+// useSearchParams needs a Suspense boundary for static rendering.
+export default function SuccessPage() {
+  return (
+    <Suspense fallback={null}>
+      <PaymentResult />
+    </Suspense>
+  );
+}

@@ -1,4 +1,3 @@
-'use client';
 
 import React from 'react';
 import Link from 'next/link';
@@ -36,7 +35,7 @@ export default function CancelPage() {
           
           <div className="space-y-3">
             <Link
-              href="/checkout"
+              href="/cart"
               className="block w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               Try Again

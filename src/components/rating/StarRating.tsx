@@ -6,9 +6,9 @@ interface StarRatingProps {
 }
 
 export default function StarRating({ rating, maxStars = 5 }: StarRatingProps) {
-    const fullStars = Math.floor(rating);
-    const decimal = rating - fullStars;
-    const hasHalfStar = decimal >= 0.25 && decimal < 0.75;
+    const rounded = Math.min(maxStars, Math.max(0, Math.round((Number(rating) || 0) * 2) / 2));
+    const fullStars = Math.floor(rounded);
+    const hasHalfStar = rounded > fullStars;
     const emptyStars = maxStars - fullStars - (hasHalfStar ? 1 : 0);
 
     const stars = [];

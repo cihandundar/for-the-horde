@@ -15,25 +15,10 @@ import {
     Navigation,
 } from "swiper/modules";
 
-import Image from "next/image";
 import Link from "next/link";
+import type { HeroSlide } from "@/lib/content";
 
-type SliderImage = {
-    id: number;
-    src: string;
-    link: string;
-};
-
-const sliderImages: SliderImage[] = [
-    { id: 1, src: "/images/hero1.jpg", link: "/products" },
-    { id: 2, src: "/images/hero2.jpg", link: "/products" },
-    { id: 3, src: "/images/hero3.jpg", link: "/products" },
-    { id: 4, src: "/images/hero4.jpg", link: "/products" },
-    { id: 5, src: "/images/hero5.jpg", link: "/products" },
-    { id: 6, src: "/images/hero6.jpg", link: "/products" },
-];
-
-export default function Hero(): React.ReactElement {
+export default function Hero({ slides }: { slides: HeroSlide[] }): React.ReactElement {
     return (
         <section>
             <Swiper
@@ -70,15 +55,10 @@ export default function Hero(): React.ReactElement {
                 loop={true}
                 modules={[EffectCoverflow, Pagination, Autoplay, Navigation]}
             >
-                {sliderImages.map((image: SliderImage) => (
-                    <SwiperSlide key={image.id}>
-                        <Link href={image.link}>
-                            <Image
-                                src={image.src}
-                                alt={`Hero ${image.id}`}
-                                width={1024}
-                                height={1024}
-                            />
+                {slides.map((slide, index) => (
+                    <SwiperSlide key={index}>
+                        <Link href={slide.link}>
+                            <img src={slide.image} alt={`Slide ${index + 1}`} className="w-full" />
                         </Link>
                     </SwiperSlide>
                 ))}

@@ -18,7 +18,7 @@ export default async function ProtectedRootLayout({
     const session = await getServerSession(authOptions);
 
     if (!session?.user?.email) {
-        redirect("/auth/signin");
+        redirect("/signin");
     }
 
 

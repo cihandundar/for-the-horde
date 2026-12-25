@@ -1,34 +1,19 @@
 @import "tailwindcss";
 
 
-.swiper-button-prev:after,
-.swiper-rtl .swiper-button-next:after {
-  color: white;
+.swiper-button-prev,
+.swiper-button-next {
+  color: white !important;
   background-color: black;
   border-radius: 4px;
-  padding: 15px;
-  font-size: 20px !important;
-}
-
-.swiper-button-next:after,
-.swiper-rtl .swiper-button-prev:after {
-  color: white;
-  background-color: black;
-  border-radius: 4px;
-  padding: 15px;
-  font-size: 20px !important;
+  padding: 12px;
 }
 
 @media (max-width:768px) {
 
-  .swiper-button-prev:after,
-  .swiper-rtl .swiper-button-next:after {
-    display: none;
-  }
-
-  .swiper-button-next:after,
-  .swiper-rtl .swiper-button-prev:after {
-    display: none;
+  .swiper-button-prev,
+  .swiper-button-next {
+    display: none !important;
   }
 }
 

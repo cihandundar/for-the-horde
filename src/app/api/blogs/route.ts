@@ -1,15 +1,14 @@
-import { prisma } from "@/lib/prismadb"
-import { NextResponse } from "next/server"
+import { NextResponse } from "next/server";
+import { serverError } from "@/lib/api";
+import { prisma } from "@/lib/prismadb";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
     try {
-        const blogs = await prisma.blogs.findMany()
-        return NextResponse.json({ blogs }, { status: 200 })
+        const blogs = await prisma.blogs.findMany();
+        return NextResponse.json({ blogs });
     } catch (error) {
-        console.error("🔥 API HATASI DETAY:", error)
-        return NextResponse.json(
-            { message: "Veritabanı hatası", error: error instanceof Error ? error.message : error },
-            { status: 500 }
-        )
+        return serverError("blogs list error", error);
     }
 }

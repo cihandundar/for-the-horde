@@ -5,7 +5,6 @@ import { AppDispatch, RootState } from '@/redux/store'
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import Link from 'next/link'
-import Image from 'next/image'
 import { CiUser } from 'react-icons/ci'
 
 interface Blog {
@@ -39,14 +38,14 @@ export default function Blog() {
                             <span className="loader"></span>
                         </div>
                     )}
-                    {error && <p>Error: {error}</p>}
+                    {error && <p className='text-red-600'>Error: {error}</p>}
                     {!loading && !error && (
                         <>
-                            <div className="grid grid-cols-4 gap-6">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                                 {blogs?.map((item) => (
                                     <div key={item?.id}>
                                         <Link href={`/blog/${item?.id}`} className="shadow-xl hover:shadow-2xl inline-block h-full rounded-lg overflow-hidden">
-                                            <Image src={item?.imageUrl} alt={item?.title} width={300} height={250} className='object-cover object-center lg:w-[300px] lg:h-[200px] w-full h-full' />
+                                            <img loading="lazy" src={item?.imageUrl} alt={item?.title} width={300} height={250} className='object-cover object-center lg:w-[300px] lg:h-[200px] w-full h-full' />
                                             <div className="p-3 flex flex-col gap-3">
                                                 <div className="font-bold line-clamp-1 overflow-hidden">{item?.title}</div>
                                                 <div className="font-thin  line-clamp-3">{item?.content}</div>

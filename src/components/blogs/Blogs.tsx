@@ -1,7 +1,6 @@
 "use client"
 import { Blog, fetchBlogs } from '@/redux/features/blogSlice'
 import { AppDispatch, RootState } from '@/redux/store'
-import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -52,7 +51,7 @@ export default function Blogs(): React.ReactElement {
                                 {blogs?.slice(0, 4).map((item) => (
                                     <SwiperSlide key={item?.id}>
                                         <Link href={`/blog/${item?.id}`} className="shadow-xl inline-block h-full rounded-lg overflow-hidden bg-white">
-                                            <Image src={item?.imageUrl} alt={item?.title} width={300} height={250} className='object-cover object-center lg:w-[300px] lg:h-[200px] w-full h-full' />
+                                            <img loading="lazy" src={item?.imageUrl} alt={item?.title} width={300} height={250} className='object-cover object-center lg:w-[300px] lg:h-[200px] w-full h-full' />
                                             <div className="p-3 flex flex-col gap-3 ">
                                                 <div className="font-bold line-clamp-1 overflow-hidden">{item?.title}</div>
                                                 <div className="font-thin  line-clamp-3">{item?.content}</div>
@@ -81,7 +80,7 @@ export default function Blogs(): React.ReactElement {
                             {blogs?.slice(0, 4).map((item) => (
                                 <div key={item?.id}>
                                     <Link href={`/blog/${item?.id}`} className="shadow-xl hover:shadow-2xl inline-block h-full rounded-lg overflow-hidden">
-                                        <Image src={item?.imageUrl} alt={item?.title} width={300} height={250} className='object-cover object-center lg:w-[300px] lg:h-[200px] w-full h-full' />
+                                        <img loading="lazy" src={item?.imageUrl} alt={item?.title} width={300} height={250} className='object-cover object-center lg:w-[300px] lg:h-[200px] w-full h-full' />
                                         <div className="p-3 flex flex-col gap-3">
                                             <div className="font-bold line-clamp-1 overflow-hidden">{item?.title}</div>
                                             <div className="font-thin  line-clamp-3">{item?.content}</div>

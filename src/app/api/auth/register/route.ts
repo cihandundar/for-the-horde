@@ -1,40 +1,36 @@
 import { NextResponse } from "next/server";
-import prismadb from "@/lib/prismadb";
 import bcrypt from "bcrypt";
+import { isUniqueViolation, isValidEmail, serverError } from "@/lib/api";
+import prismadb from "@/lib/prismadb";
 
-export async function POST(
-    req: Request,
-){
+const alreadyExists = () => NextResponse.json({ error: "User already exists" }, { status: 409 });
+
+export async function POST(req: Request) {
     try {
-        const body = await req.json();
+        const body = await req.json().catch(() => null);
+        const email = typeof body?.email === "string" ? body.email.trim() : "";
+        const password: unknown = body?.password;
 
-        const {email, password} = body;
-
-        if(!email || !password) {
-            return new NextResponse("Missing credentials", {status: 400});
+        if (!isValidEmail(email)) {
+            return NextResponse.json({ error: "Please enter a valid email" }, { status: 400 });
+        }
+        // bcrypt silently ignores everything after 72 bytes.
+        if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password) > 72) {
+            return NextResponse.json({ error: "Password must be between 8 and 72 characters" }, { status: 400 });
         }
 
-        const userAlreadyExist = await prismadb.user.findFirst({
-            where: {email: email}
-        });
-
-        if(userAlreadyExist) { 
-             return new NextResponse("User already exist", {status: 400});
-        }
+        const existing = await prismadb.user.findUnique({ where: { email }, select: { id: true } });
+        if (existing) return alreadyExists();
 
         const hashedPassword = await bcrypt.hash(password, 12);
-
-        const newUser =  await prismadb.user.create({
-            data: {
-                email: email,
-                hashedPassword: hashedPassword,
-            }
+        const user = await prismadb.user.create({
+            data: { email, hashedPassword },
+            select: { id: true, email: true },
         });
 
-        return NextResponse.json(newUser);
-
+        return NextResponse.json(user, { status: 201 });
     } catch (error) {
-        console.log("REGISTER_ERR: " + (error instanceof Error ? error.message : String(error)));
-        return new NextResponse("Internal Server Error", {status: 500});
+        if (isUniqueViolation(error)) return alreadyExists();
+        return serverError("Register error", error);
     }
 }

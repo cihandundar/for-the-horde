@@ -3,12 +3,39 @@ import Breadcrumb from '@/components/breadcrumb/Breadcrumb'
 import Input from '@/components/input/Input'
 import Image from 'next/image'
 import React, { useState } from 'react'
+import { toast } from 'react-toastify'
 
 export default function ContactUs() {
 
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
+    const [sending, setSending] = useState(false);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setSending(true);
+        try {
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, email, message }),
+            });
+            if (!response.ok) {
+                const data = await response.json().catch(() => null);
+                throw new Error(data?.error);
+            }
+            toast.success("Your message has been sent");
+            setName("");
+            setEmail("");
+            setMessage("");
+        } catch (error) {
+            toast.error((error instanceof Error && error.message) || "Message could not be sent. Please try again.");
+        } finally {
+            setSending(false);
+        }
+    };
+
     return (
         <>
             <Breadcrumb />
@@ -17,14 +44,15 @@ export default function ContactUs() {
                 <div className="container max-w-screen-xl mx-auto">
                     <div className="flex gap-5 items-center flex-col-reverse lg:flex-row justify-between lg:px-0 px-4">
                         <Image src="/images/about2.jpg" alt="ContactUs" width={500} height={500} />
-                        <form action="" method="POST" className="flex flex-col gap-5 shadow-xl p-5 rounded-lg w-full">
+                        <form onSubmit={handleSubmit} className="flex flex-col gap-5 shadow-xl p-5 rounded-lg w-full">
                             <div className="font-bold text-2xl border-b-2 pb-2 border-black">
                                 Have any questions or inquiries? Fill out the form below and we’ll get back to you as soon as possible.
                             </div>
                             <Input value={name} onChange={(e) => setName(e.target.value)} label="Name" />
-                            <Input value={email} onChange={(e) => setEmail(e.target.value)} label="Email" />
+                            <Input value={email} onChange={(e) => setEmail(e.target.value)} label="Email" type="email" autoComplete="email" />
                             <div className="relative w-full">
                                 <textarea
+                                    id="message"
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
                                     required
@@ -33,6 +61,7 @@ export default function ContactUs() {
                                     className="outline-none p-4 border-2 border-neutral-300 w-full rounded-md peer focus:border-neutral-900"
                                 />
                                 <label
+                                    htmlFor="message"
                                     className="
                                       capitalize
                                       absolute
@@ -66,7 +95,7 @@ export default function ContactUs() {
                                     Message
                                 </label>
                             </div>
-                            <button className='bg-black py-3 text-white rounded-lg shadow-lg mb-3 cursor-pointer italic'>Send</button>
+                            <button type="submit" disabled={sending} className='disabled:opacity-50 bg-black py-3 text-white rounded-lg shadow-lg mb-3 cursor-pointer italic'>{sending ? 'Sending...' : 'Send'}</button>
                         </form>
                     </div>
                 </div>

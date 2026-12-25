@@ -16,23 +16,39 @@ export const authOptions: AuthOptions = {
           throw new Error("Missing credentials");
         }
 
-        const user = await prismadb.user.findFirst({
-          where: { email: credentials.email },
+        const user = await prismadb.user.findUnique({
+          where: { email: credentials.email.trim() },
         });
 
         if (!user || !user.hashedPassword) {
           throw new Error("Invalid credentials");
         }
 
-        const currentHashedPassword = await bcrypt.hash(credentials.password, 12);
+        const isValid = await bcrypt.compare(credentials.password, user.hashedPassword);
 
-        bcrypt.compare(currentHashedPassword, user.hashedPassword)
+        if (!isValid) {
+          throw new Error("Invalid credentials");
+        }
 
-        return user;
+        return { id: user.id, email: user.email, name: user.name, role: user.role };
       }
 
     }),
   ],
+  callbacks: {
+    // The role here only decides whether to show the Admin link; access is checked in getAdmin().
+    jwt({ token, user }) {
+      if (user) token.role = user.role;
+      return token;
+    },
+    session({ session, token }) {
+      if (session.user) session.user.role = token.role;
+      return session;
+    },
+  },
+  pages: {
+    signIn: "/signin",
+  },
   secret: process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",

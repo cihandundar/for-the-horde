@@ -1,19 +1,15 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
-interface Product {
+export interface FavoriteProduct {
     id: string;
     name: string;
     price: number;
     image: string;
-    coverImage?: string; // API ürünleri için
-    description?: string;
-    slug?: string;
-    source?: "api" | "mongo"; // Ürün kaynağını belirtmek için
 }
 
 interface FavoriteState {
-    favorites: Product[];
+    favorites: FavoriteProduct[];
     loading: boolean;
     error: string | null;
 }
@@ -28,7 +24,7 @@ const favoriteSlice = createSlice({
     name: 'favorites',
     initialState,
     reducers: {
-        addToFavorites: (state, action: PayloadAction<Product>) => {
+        addToFavorites: (state, action: PayloadAction<FavoriteProduct>) => {
             const existingProduct = state.favorites.find(product => product.id === action.payload.id);
             if (!existingProduct) {
                 state.favorites.push(action.payload);
@@ -44,7 +40,7 @@ const favoriteSlice = createSlice({
                 toast.error(`${removed.name} removed from favorites`);
             }
         },
-        toggleFavorite: (state, action: PayloadAction<Product>) => {
+        toggleFavorite: (state, action: PayloadAction<FavoriteProduct>) => {
             const existingProduct = state.favorites.find(product => product.id === action.payload.id);
             if (existingProduct) {
                 state.favorites = state.favorites.filter(product => product.id !== action.payload.id);
@@ -58,7 +54,7 @@ const favoriteSlice = createSlice({
             state.favorites = [];
             toast.info("All favorites have been cleared");
         },
-        setFavorites: (state, action: PayloadAction<Product[]>) => {
+        setFavorites: (state, action: PayloadAction<FavoriteProduct[]>) => {
             state.favorites = action.payload;
         },
         setLoading: (state, action: PayloadAction<boolean>) => {

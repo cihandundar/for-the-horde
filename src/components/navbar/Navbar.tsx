@@ -16,6 +16,17 @@ type Route = {
     isVisible: boolean;
 };
 
+const PAGE_TITLES: Record<string, string> = {
+    "/": "Home",
+    "/home": "Home",
+    "/about-us": "About Us",
+    "/blog": "Blog",
+    "/contact-us": "Contact",
+    "/products": "Products",
+    "/profile": "Profile",
+    "/cart": "Cart",
+};
+
 const Navbar = (): React.ReactElement => {
     const { data: session } = useSession();
     const pathname = usePathname();
@@ -31,6 +42,7 @@ const Navbar = (): React.ReactElement => {
         { name: "Contact", href: "/contact-us", isVisible: true },
         { name: "Products", href: "/products", isVisible: true },
         { name: "Profile", href: "/profile", isVisible: !!session },
+        { name: "Admin", href: "/admin", isVisible: session?.user?.role === "admin" },
     ];
 
     useEffect(() => {
@@ -41,9 +53,9 @@ const Navbar = (): React.ReactElement => {
     }, [isMenuOpen]);
 
     useEffect(() => {
-        const currentRoute = routes.find(route => route.href === pathname);
-        document.title = currentRoute ? currentRoute.name : "Warcraft";
-    }, [pathname, session]);
+        const title = PAGE_TITLES[pathname];
+        document.title = title ? `${title} | Warcraft` : "Warcraft";
+    }, [pathname]);
 
     return (
         <>
@@ -90,6 +102,8 @@ const Navbar = (): React.ReactElement => {
 
                             <button
                                 className="md:hidden p-2"
+                                aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+                                aria-expanded={isMenuOpen}
                                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                             >
                                 <svg

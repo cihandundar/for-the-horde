@@ -7,18 +7,41 @@ import { RootState, AppDispatch } from "@/redux/store";
 
 import Input from "@/components/input/Input";
 import ProfileImageUpload from "@/components/profile/ProfileImageUpload";
-import { removeFromFavorites } from "@/redux/features/favoriteSlice";
+import { FavoriteProduct, removeFromFavorites } from "@/redux/features/favoriteSlice";
 import { addToCart } from "@/redux/features/cardSlice";
+import { formatPrice } from "@/lib/format";
+import { orderStatusClass } from "@/lib/order-status";
+import { toast } from "react-toastify";
 
+
+interface OrderItem {
+    name: string;
+    image: string | null;
+    quantity: number;
+    amount: number;
+}
+
+interface Order {
+    id: string;
+    date: string;
+    total: number;
+    status: string;
+    items: OrderItem[] | null;
+}
 
 const OrderHistory = () => {
-    const [orders, setOrders] = useState<any[]>([]);
+    const [orders, setOrders] = useState<Order[] | null>(null);
+    const [error, setError] = useState(false);
     const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
 
     useEffect(() => {
-        const savedOrders = JSON.parse(localStorage.getItem('orders') || '[]');
-        console.log('Loaded orders:', savedOrders);
-        setOrders(savedOrders);
+        fetch('/api/orders')
+            .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`Status ${response.status}`))))
+            .then((data) => setOrders(data.orders))
+            .catch((err) => {
+                console.error('Error fetching orders:', err);
+                setError(true);
+            });
     }, []);
 
     const formatDate = (dateString: string) => {
@@ -31,43 +54,16 @@ const OrderHistory = () => {
         });
     };
 
-    const handleCancelOrder = (orderId: string) => {
-        const updatedOrders = orders.map(order => 
-            order.id === orderId 
-                ? { ...order, status: 'cancelled' }
-                : order
+    if (!orders) {
+        return (
+            <div className="bg-white shadow-lg rounded-xl p-6">
+                <h3 className="text-xl font-semibold mb-4">Order History</h3>
+                <p className={error ? 'text-red-600' : 'text-gray-500'}>
+                    {error ? 'Your orders could not be loaded. Please try again later.' : 'Loading orders...'}
+                </p>
+            </div>
         );
-        setOrders(updatedOrders);
-        localStorage.setItem('orders', JSON.stringify(updatedOrders));
-        setExpandedOrder(null);
-    };
-
-    const handleDeleteOrder = (orderId: string) => {
-        const updatedOrders = orders.filter(order => order.id !== orderId);
-        setOrders(updatedOrders);
-        localStorage.setItem('orders', JSON.stringify(updatedOrders));
-        setExpandedOrder(null);
-    };
-
-    const getFirstItemImage = (items: any[]) => {
-        console.log('Getting first item image for items:', items);
-        if (items && items.length > 0) {
-            const firstItem = items[0];
-            console.log('First item:', firstItem);
-            const imageUrl = firstItem.source === 'mongo' ? firstItem.image : (firstItem.coverImage || firstItem.image);
-            console.log('Image URL:', imageUrl);
-            return imageUrl;
-        }
-        return null;
-    };
-
-    const getFirstItemName = (items: any[]) => {
-        if (items && items.length > 0) {
-            const firstItem = items[0];
-            return firstItem.name;
-        }
-        return 'Product';
-    };
+    }
 
     if (orders.length === 0) {
         return (
@@ -77,7 +73,7 @@ const OrderHistory = () => {
                     <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                     </svg>
-                    <p className="text-gray-500 text-lg">You don't have any orders yet</p>
+                    <p className="text-gray-500 text-lg">You don&apos;t have any orders yet</p>
                     <p className="text-gray-400 text-sm mt-2">Your order history will appear here after your first purchase</p>
                 </div>
             </div>
@@ -88,15 +84,15 @@ const OrderHistory = () => {
         <div className="bg-white shadow-lg rounded-xl p-6">
             <h3 className="text-xl font-semibold mb-6">Order History ({orders.length})</h3>
             <div className="space-y-4">
-                {orders.map((order, index) => (
-                    <div key={index} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                {orders.map((order) => (
+                    <div key={order.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
                         {/* Order Header */}
                         <div className="flex items-center gap-4 mb-4">
                             <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
-                                {getFirstItemImage(order.items) ? (
+                                {order.items?.[0]?.image ? (
                                     <img
-                                        src={getFirstItemImage(order.items)}
-                                        alt={getFirstItemName(order.items)}
+                                        src={order.items[0].image}
+                                        alt={order.items[0].name}
                                         className="w-full h-full object-cover"
                                     />
                                 ) : (
@@ -111,20 +107,14 @@ const OrderHistory = () => {
                             <div className="flex-1">
                                 <div className="flex justify-between items-start">
                                     <div>
-                                        <p className="font-semibold text-gray-900">Order ID: {order.orderId}</p>
+                                        <p className="font-semibold text-gray-900">Order ID: {order.id.slice(-8).toUpperCase()}</p>
                                         <p className="text-sm text-gray-500">Date: {formatDate(order.date)}</p>
                                         <p className="text-sm text-gray-500">
-                                            {order.totalItems || 1} item(s) • ${order.amount?.toFixed(2) || '0.00'}
+                                            {order.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0} item(s) • {formatPrice(order.total)}
                                         </p>
                                     </div>
                                     <div className="text-right">
-                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                            order.status === 'completed' 
-                                                ? 'bg-green-100 text-green-800' 
-                                                : order.status === 'cancelled'
-                                                ? 'bg-red-100 text-red-800'
-                                                : 'bg-yellow-100 text-yellow-800'
-                                        }`}>
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${orderStatusClass(order.status)}`}>
                                             {order.status}
                                         </span>
                                     </div>
@@ -144,14 +134,10 @@ const OrderHistory = () => {
                         {expandedOrder === order.id && (
                             <div className="border-t border-gray-200 pt-4">
                                 <div className="space-y-3">
-                                    {order.items?.map((item: any, itemIndex: number) => (
+                                    {order.items?.map((item, itemIndex) => (
                                         <div key={itemIndex} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
                                             <div className="w-12 h-12 rounded overflow-hidden bg-white flex-shrink-0">
-                                                <img
-                                                    src={item.source === 'mongo' ? item.image : (item.coverImage || item.image)}
-                                                    alt={item.name}
-                                                    className="w-full h-full object-cover"
-                                                />
+                                                {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
                                             </div>
                                             <div className="flex-1">
                                                 <p className="font-medium text-gray-900">{item.name}</p>
@@ -159,32 +145,11 @@ const OrderHistory = () => {
                                             </div>
                                             <div className="text-right">
                                                 <p className="font-semibold text-gray-900">
-                                                    ${((item.source === 'mongo' ? item.price : item.isPriceRange) * item.quantity).toFixed(2)}
+                                                    {formatPrice(item.amount)}
                                                 </p>
                                             </div>
                                         </div>
                                     ))}
-                                </div>
-                                
-                                {/* Action Buttons */}
-                                <div className="mt-4 pt-4 border-t border-gray-200 space-y-2">
-                                    {order.status === 'completed' && (
-                                        <button
-                                            onClick={() => handleCancelOrder(order.id)}
-                                            className="w-full bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-600 transition-colors text-sm font-medium"
-                                        >
-                                            Cancel Order
-                                        </button>
-                                    )}
-                                    
-                                    {order.status === 'cancelled' && (
-                                        <button
-                                            onClick={() => handleDeleteOrder(order.id)}
-                                            className="w-full bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600 transition-colors text-sm font-medium"
-                                        >
-                                            Delete Order
-                                        </button>
-                                    )}
                                 </div>
                             </div>
                         )}
@@ -203,28 +168,8 @@ const FavoriteProducts = () => {
         dispatch(removeFromFavorites(productId));
     };
 
-    const handleAddToCart = (product: any) => {
-        if (product.source === "mongo") {
-            dispatch(addToCart({
-                id: product.id,
-                name: product.name,
-                price: product.price,
-                image: product.image,
-                quantity: 1,
-                source: "mongo"
-            }));
-        } else {
-            // api için
-            dispatch(addToCart({
-                id: product.id,
-                name: product.name,
-                coverImage: product.coverImage || product.image,
-                title: product.title || product.name,
-                isPriceRange: product.isPriceRange || product.price || 0,
-                quantity: 1,
-                source: "api"
-            }));
-        }
+    const handleAddToCart = (product: FavoriteProduct) => {
+        dispatch(addToCart({ id: product.id, name: product.name, price: product.price, image: product.image, quantity: 1 }));
     };
 
 
@@ -236,7 +181,7 @@ const FavoriteProducts = () => {
                     <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                     </svg>
-                    <p className="text-gray-500 text-lg">You dont have any favorite products yet</p>
+                    <p className="text-gray-500 text-lg">You don&apos;t have any favorite products yet</p>
                     <p className="text-gray-400 text-sm mt-2">Add products you like to favorites to see them here</p>
                 </div>
             </div>
@@ -251,7 +196,7 @@ const FavoriteProducts = () => {
                     <div key={product.id} className="bg-gray-50 rounded-lg p-4 hover:shadow-md transition-shadow">
                         <div className="relative">
                             <img
-                                src={product.coverImage || product.image}
+                                src={product.image}
                                 alt={product.name}
                                 className="w-full h-48 object-contain"
                             />
@@ -262,7 +207,7 @@ const FavoriteProducts = () => {
                             </div>
                         </div>
                         <h4 className="font-semibold text-gray-900 mb-2 line-clamp-2">{product.name}</h4>
-                        <p className="text-blue-600 font-bold">${product.price}</p>
+                        <p className="text-blue-600 font-bold">{formatPrice(product.price)}</p>
                         <div className="mt-3 flex gap-2">
                             <button
                                 onClick={() => handleAddToCart(product)}
@@ -272,7 +217,8 @@ const FavoriteProducts = () => {
                             </button>
                             <button
                                 onClick={() => handleRemoveFromFavorites(product.id)}
-                                className=" cursor-pointer bg-red-500 text-white py-2 px-3 rounded-lg text-sm hover:bg-red-600 transition-colors"
+                                aria-label={`Remove ${product.name} from favorites`}
+                                className="cursor-pointer bg-red-500 text-white py-2 px-3 rounded-lg text-sm hover:bg-red-600 transition-colors"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -305,54 +251,63 @@ interface UserProfile {
     updatedAt: string;
 }
 
+const EMPTY_FORM = {
+    name: '',
+    surname: '',
+    phone: '',
+    dateOfBirth: '',
+    gender: '',
+    address: '',
+    city: '',
+    country: '',
+    postalCode: '',
+    profileImage: '',
+    bio: ''
+};
+
+type ProfileForm = typeof EMPTY_FORM;
+
+const toFormData = (user: UserProfile): ProfileForm => ({
+    name: user.name || '',
+    surname: user.surname || '',
+    phone: user.phone || '',
+    dateOfBirth: user.dateOfBirth ? user.dateOfBirth.split('T')[0] : '',
+    gender: user.gender || '',
+    address: user.address || '',
+    city: user.city || '',
+    country: user.country || '',
+    postalCode: user.postalCode || '',
+    profileImage: user.profileImage || '',
+    bio: user.bio || ''
+});
+
 export default function ProfilePage() {
     const { data: session, status } = useSession();
     const [user, setUser] = useState<UserProfile | null>(null);
     const [isEditing, setIsEditing] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const [formData, setFormData] = useState({
-        name: '',
-        surname: '',
-        phone: '',
-        dateOfBirth: '',
-        gender: '',
-        address: '',
-        city: '',
-        country: '',
-        postalCode: '',
-        profileImage: '',
-        bio: ''
-    });
+    const [loadError, setLoadError] = useState(false);
+    const [formData, setFormData] = useState<ProfileForm>(EMPTY_FORM);
 
+    const userEmail = session?.user?.email;
     useEffect(() => {
-        if (status === "authenticated" && session?.user?.email) {
-            fetchProfile();
-        }
-    }, [session, status]);
-
-    const fetchProfile = async () => {
-        try {
-            const response = await fetch('/api/profile/update');
-            const data = await response.json();
-            if (data.user) {
+        if (!userEmail) return;
+        fetch('/api/profile/update')
+            .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`Status ${response.status}`))))
+            .then((data) => {
                 setUser(data.user);
-                setFormData({
-                    name: data.user.name || '',
-                    surname: data.user.surname || '',
-                    phone: data.user.phone || '',
-                    dateOfBirth: data.user.dateOfBirth ? new Date(data.user.dateOfBirth).toISOString().split('T')[0] : '',
-                    gender: data.user.gender || '',
-                    address: data.user.address || '',
-                    city: data.user.city || '',
-                    country: data.user.country || '',
-                    postalCode: data.user.postalCode || '',
-                    profileImage: data.user.profileImage || '',
-                    bio: data.user.bio || ''
-                });
-            }
-        } catch (error) {
-            console.error('Error fetching profile:', error);
-        }
+                setFormData(toFormData(data.user));
+            })
+            .catch((error) => {
+                console.error('Error fetching profile:', error);
+                setLoadError(true);
+            });
+    }, [userEmail]);
+
+    const handleToggleEdit = () => {
+        // Discard unsaved changes when editing starts or is cancelled.
+        if (user) setFormData(toFormData(user));
+        setIsEditing((editing) => !editing);
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -382,9 +337,13 @@ export default function ProfilePage() {
             if (data.user) {
                 setUser(data.user);
                 setIsEditing(false);
+                toast.success('Profile updated');
+            } else {
+                toast.error(data.error || 'Profile could not be updated');
             }
         } catch (error) {
             console.error('Error updating profile:', error);
+            toast.error('Profile could not be updated');
         } finally {
             setIsLoading(false);
         }
@@ -392,6 +351,7 @@ export default function ProfilePage() {
 
     if (status === "loading") return <div className="flex justify-center items-center min-h-screen">Loading session...</div>;
     if (!session) return <div className="flex justify-center items-center min-h-screen">You must be logged in to view this page.</div>;
+    if (loadError) return <div className="flex justify-center items-center min-h-screen text-red-600">Your profile could not be loaded. Please try again later.</div>;
     if (!user) return <div className="flex justify-center items-center min-h-screen">Loading profile data...</div>;
 
     return (
@@ -416,7 +376,7 @@ export default function ProfilePage() {
                                 </div>
                             )}
                             {user.profilePercent > 0 && (
-                                <div className="absolute -bottom-2 -right-2 borde-2 border-gray-500 bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-[10px] font-bold">
+                                <div className="absolute -bottom-2 -right-2 border-2 border-gray-500 bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-[10px] font-bold">
                                     {user.profilePercent}%
                                 </div>
                             )}
@@ -432,7 +392,7 @@ export default function ProfilePage() {
                         </div>
                     </div>
                     <button
-                        onClick={() => setIsEditing(!isEditing)}
+                        onClick={handleToggleEdit}
                         className="md:mt-0 mt-5 cursor-pointer bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
                     >
                         {isEditing ? 'Cancel' : 'Edit Profile'}
@@ -453,6 +413,7 @@ export default function ProfilePage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <Input
+                            required={false}
                             label="First Name"
                             name="name"
                             value={formData.name}
@@ -460,6 +421,7 @@ export default function ProfilePage() {
                         />
 
                         <Input
+                            required={false}
                             label="Last Name"
                             name="surname"
                             value={formData.surname}
@@ -467,6 +429,7 @@ export default function ProfilePage() {
                         />
 
                         <Input
+                            required={false}
                             label="Phone"
                             name="phone"
                             value={formData.phone}
@@ -474,6 +437,7 @@ export default function ProfilePage() {
                         />
 
                         <Input
+                            required={false}
                             label="Date of Birth"
                             name="dateOfBirth"
                             type="date"
@@ -499,6 +463,7 @@ export default function ProfilePage() {
                         </div>
 
                         <Input
+                            required={false}
                             label="Address"
                             name="address"
                             value={formData.address}
@@ -506,6 +471,7 @@ export default function ProfilePage() {
                         />
 
                         <Input
+                            required={false}
                             label="City"
                             name="city"
                             value={formData.city}
@@ -513,6 +479,7 @@ export default function ProfilePage() {
                         />
 
                         <Input
+                            required={false}
                             label="Country"
                             name="country"
                             value={formData.country}
@@ -520,13 +487,14 @@ export default function ProfilePage() {
                         />
 
                         <Input
+                            required={false}
                             label="Postal Code"
                             name="postalCode"
                             value={formData.postalCode}
                             onChange={handleInputChange}
                         />
 
-                        <div className="col-span-2">
+                        <div className="md:col-span-2">
                             <label className="block text-sm font-medium text-gray-700 mb-2">
                                 Profile Image
                             </label>
@@ -548,7 +516,7 @@ export default function ProfilePage() {
                             value={formData.bio}
                             onChange={handleInputChange}
                             rows={4}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:to-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                             placeholder="Tell us about yourself..."
                         />
                     </div>
@@ -563,7 +531,7 @@ export default function ProfilePage() {
                         </button>
                         <button
                             type="button"
-                            onClick={() => setIsEditing(false)}
+                            onClick={handleToggleEdit}
                             className="bg-gray-500 cursor-pointer text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors"
                         >
                             Cancel
@@ -593,7 +561,7 @@ export default function ProfilePage() {
                         <div>
                             <label className="block text-sm font-medium text-gray-500">Date of Birth</label>
                             <p className="text-gray-900">
-                                {user.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString() : 'Not provided'}
+                                {user.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString('en-US', { timeZone: 'UTC' }) : 'Not provided'}
                             </p>
                         </div>
 
@@ -642,8 +610,10 @@ export default function ProfilePage() {
                 </div>
             </div>
 
-            <FavoriteProducts />
-            <OrderHistory />
+            <div className="mt-8 flex flex-col gap-8">
+                <FavoriteProducts />
+                <OrderHistory />
+            </div>
         </section>
     );
 }

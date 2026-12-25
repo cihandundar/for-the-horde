@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { toast } from 'react-toastify';
 
 interface ProfileImageUploadProps {
     currentImageUrl?: string | null;
@@ -28,35 +29,30 @@ export default function ProfileImageUpload({
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) {
-            console.log('No file selected');
             return;
         }
 
-        console.log('File selected:', file.name, file.type, file.size);
         setIsUploading(true);
 
         try {
             const formData = new FormData();
             formData.append('file', file);
 
-            console.log('Uploading file...');
             const response = await fetch('/api/upload', {
                 method: 'POST',
                 body: formData,
             });
 
-            console.log('Response status:', response.status);
             const data = await response.json();
-            console.log('Response data:', data);
 
             if (data.imageUrl) {
-                console.log('Setting image URL:', data.imageUrl);
                 onImageChange(data.imageUrl);
             } else {
-                console.error('No imageUrl in response');
+                toast.error(data.error || 'Image could not be uploaded');
             }
         } catch (error) {
             console.error('Error uploading file:', error);
+            toast.error('Image could not be uploaded');
         } finally {
             setIsUploading(false);
         }
@@ -79,7 +75,7 @@ export default function ProfileImageUpload({
                     </div>
                 )}
                 {isUploading && (
-                    <div className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center">
+                    <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center">
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
                     </div>
                 )}
@@ -87,13 +83,13 @@ export default function ProfileImageUpload({
             <div className="flex-1">
                 <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/gif,image/webp"
                     onChange={handleFileUpload}
                     className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 cursor-pointer hover:file:bg-purple-100 disabled:opacity-50"
                     disabled={disabled || isUploading}
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                    JPG, PNG, GIF up to 5MB
+                    JPG, PNG, GIF, WebP up to 5MB
                 </p>
             </div>
         </div>

@@ -1,0 +1,132 @@
+"use client"
+import { useRouter } from 'next/navigation'
+import React, { useState } from 'react'
+import { toast } from 'react-toastify'
+import ImageField from './ImageField'
+import { adminRequest, errorMessage } from './request'
+import { inputClass, primaryButton, secondaryButton } from './ui'
+
+export type Field = { name: string; label: string; hint?: string } & (
+    | { type: 'text' | 'textarea' | 'checkbox' | 'image' | 'images' | 'tags' | 'pairs' }
+    | { type: 'number'; step: string; min: number }
+    | { type: 'select'; options: string[] }
+)
+
+type Value = string | boolean | string[]
+type Values = Record<string, unknown>
+
+// Form state holds what the inputs show; toBody converts it to what the API expects.
+function toState(field: Field, value: unknown): Value {
+    switch (field.type) {
+        case 'checkbox': return value === true
+        case 'images': return Array.isArray(value) ? value : []
+        case 'image': return value ? [String(value)] : []
+        case 'tags': return Array.isArray(value) ? value.join(', ') : ''
+        case 'pairs': return Object.entries(value ?? {}).map(([key, item]) => `${key}: ${item}`).join('\n')
+        default: return value === undefined || value === null ? '' : String(value)
+    }
+}
+
+function toBody(field: Field, value: Value): unknown {
+    switch (field.type) {
+        case 'number': return Number(value)
+        case 'image': return (value as string[])[0] ?? ''
+        case 'tags': return String(value).split(',').map((tag) => tag.trim()).filter(Boolean)
+        case 'pairs':
+            return Object.fromEntries(String(value).split('\n').filter((line) => line.trim()).map((line) => {
+                const separator = line.indexOf(':')
+                if (separator < 1) throw new Error(`${field.label}: write each line as "Name: value"`)
+                return [line.slice(0, separator).trim(), line.slice(separator + 1).trim()]
+            }))
+        default: return value
+    }
+}
+
+export default function ResourceForm({ resource, id, fields, initial = {} }: {
+    resource: string
+    id?: string
+    fields: Field[]
+    initial?: Values
+}) {
+    const router = useRouter()
+    const [values, setValues] = useState<Record<string, Value>>(() =>
+        Object.fromEntries(fields.map((field) => [field.name, toState(field, initial[field.name])]))
+    )
+    const [saving, setSaving] = useState(false)
+    const set = (name: string, value: Value) => setValues((current) => ({ ...current, [name]: value }))
+
+    const submit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setSaving(true)
+        try {
+            const body = Object.fromEntries(fields.map((field) => [field.name, toBody(field, values[field.name])]))
+            await adminRequest(id ? `${resource}/${id}` : resource, id ? 'PUT' : 'POST', body)
+            toast.success('Saved')
+            router.push(`/admin/${resource}`)
+            router.refresh()
+        } catch (error) {
+            toast.error(errorMessage(error))
+            setSaving(false)
+        }
+    }
+
+    const renderInput = (field: Field) => {
+        const value = values[field.name] as string
+        const common = {
+            id: field.name,
+            value,
+            className: inputClass,
+            onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set(field.name, e.target.value),
+        }
+        switch (field.type) {
+            case 'textarea': return <textarea {...common} rows={8} required />
+            case 'pairs': return <textarea {...common} rows={6} />
+            case 'number': return <input {...common} type="number" step={field.step} min={field.min} required />
+            case 'select':
+                return (
+                    <select {...common} required>
+                        <option value="" disabled>Select</option>
+                        {field.options.map((option) => <option key={option}>{option}</option>)}
+                    </select>
+                )
+            default: return <input {...common} type="text" required={field.type === 'text'} />
+        }
+    }
+
+    return (
+        <form onSubmit={submit} className="bg-white rounded-lg shadow p-6 flex flex-col gap-5 max-w-3xl">
+            {fields.map((field) => {
+                if (field.type === 'image' || field.type === 'images') {
+                    return (
+                        <ImageField
+                            key={field.name}
+                            label={field.label}
+                            max={field.type === 'image' ? 1 : 10}
+                            value={values[field.name] as string[]}
+                            onChange={(value) => set(field.name, value)}
+                        />
+                    )
+                }
+                if (field.type === 'checkbox') {
+                    return (
+                        <label key={field.name} className="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" checked={values[field.name] as boolean} onChange={(e) => set(field.name, e.target.checked)} />
+                            {field.label}
+                        </label>
+                    )
+                }
+                return (
+                    <div key={field.name}>
+                        <label htmlFor={field.name} className="block font-medium mb-1">{field.label}</label>
+                        {renderInput(field)}
+                        {field.hint && <p className="text-sm text-gray-500 mt-1">{field.hint}</p>}
+                    </div>
+                )
+            })}
+            <div className="flex gap-3">
+                <button type="submit" disabled={saving} className={primaryButton}>{saving ? 'Saving...' : 'Save'}</button>
+                <button type="button" onClick={() => router.push(`/admin/${resource}`)} className={secondaryButton}>Cancel</button>
+            </div>
+        </form>
+    )
+}

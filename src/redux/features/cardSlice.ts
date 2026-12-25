@@ -1,81 +1,45 @@
-import { createSlice, PayloadAction, } from "@reduxjs/toolkit";
+import { createSelector, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { toast } from "react-toastify";
-import { RootState } from "@/redux/store";
+import type { RootState } from "@/redux/store";
+import { calculateTotals, DEFAULT_SETTINGS, findCoupon, type StoreSettings } from "@/lib/pricing";
 
-export interface ApiCartItem {
-    id: string;
-    source: "api";
-    coverImage: string;
-    title: string;
-    name: string;
-    isPriceRange: number;
-    quantity: number;
-}
-
-export interface ShippingOption {
+export interface CartItem {
     id: string;
     name: string;
     price: number;
-}
-
-export interface MongoCartItem {
-    id: string;
-    source: "mongo";
     image: string;
-    name: string;
-    price: number;
     quantity: number;
 }
-
-export type CartItem = ApiCartItem | MongoCartItem;
 
 interface CartState {
     items: CartItem[];
     discount: number;
-    taxRate: number;
-    shippingCost: number;
-    shippingOptions: ShippingOption[];
     selectedShippingId: string | null;
     couponCode: string | null;
+    settings: StoreSettings;
 }
 
-const savedCart = typeof window !== "undefined" ? localStorage.getItem("cartItems") : null;
-
 const initialState: CartState = {
-    items: savedCart ? JSON.parse(savedCart) : [],
+    items: [],
     discount: 0,
-    taxRate: 0.18,
-    shippingCost: 0,
-    shippingOptions: [
-        { id: "fast", name: "Fast Shipping", price: 15 },
-        { id: "standard", name: "Standard Shipping", price: 7 },
-        { id: "free", name: "Free Shipping", price: 0 },
-    ],
     selectedShippingId: null,
     couponCode: null,
-};
-
-const saveToLocalStorage = (items: CartItem[]) => {
-    if (typeof window !== "undefined") {
-        localStorage.setItem("cartItems", JSON.stringify(items));
-    }
-};
-
-const validCoupons: Record<string, number> = {
-
-    "SPIN5": 5,
-    "SPIN10": 10,
-    "SPIN15": 15,
-    "SPIN20": 20,
-    "SPIN25": 25,
-    "SPIN30": 30,
-
+    settings: DEFAULT_SETTINGS,
 };
 
 const cartSlice = createSlice({
     name: "cart",
     initialState,
     reducers: {
+        setSettings: (state, action: PayloadAction<StoreSettings>) => {
+            state.settings = action.payload;
+            const coupon = findCoupon(action.payload.coupons, state.couponCode);
+            state.discount = coupon?.percent ?? 0;
+            state.couponCode = coupon?.code ?? null;
+        },
+        hydrateCart: (state, action: PayloadAction<CartItem[]>) => {
+            state.items = action.payload;
+        },
         addToCart: (state, action: PayloadAction<CartItem>) => {
             const existingItem = state.items.find((item) => item.id === action.payload.id);
             if (existingItem) {
@@ -91,7 +55,6 @@ const cartSlice = createSlice({
                     autoClose: 2000,
                 });
             }
-            saveToLocalStorage(state.items);
         },
         removeFromCart: (state, action: PayloadAction<string>) => {
             const removedItem = state.items.find((item) => item.id === action.payload);
@@ -102,7 +65,6 @@ const cartSlice = createSlice({
                     autoClose: 2000,
                 });
             }
-            saveToLocalStorage(state.items);
         },
         clearCart: (state) => {
             state.items = [];
@@ -116,13 +78,11 @@ const cartSlice = createSlice({
                 localStorage.removeItem("hasSpunWheel");
                 localStorage.removeItem("wonCouponCode");
             }
-            saveToLocalStorage(state.items);
         },
         increaseQuantity: (state, action: PayloadAction<string>) => {
             const item = state.items.find((i) => i.id === action.payload);
             if (item) {
                 item.quantity += 1;
-                saveToLocalStorage(state.items);
             }
         },
         decreaseQuantity: (state, action: PayloadAction<string>) => {
@@ -133,31 +93,19 @@ const cartSlice = createSlice({
                 } else {
                     state.items = state.items.filter((i) => i.id !== action.payload);
                 }
-                saveToLocalStorage(state.items);
             }
-        },
-        setShippingCost: (state, action: PayloadAction<number>) => {
-            state.shippingCost = action.payload;
-        },
-        setDiscount: (state, action: PayloadAction<number>) => {
-            state.discount = action.payload;
-        },
-        setTaxRate: (state, action: PayloadAction<number>) => {
-            state.taxRate = action.payload;
         },
         selectShippingOption: (state, action: PayloadAction<string>) => {
             state.selectedShippingId = action.payload;
-            const selected = state.shippingOptions.find(opt => opt.id === action.payload);
-            state.shippingCost = selected ? selected.price : 0;
         },
-
-
         applyCoupon: (state, action: PayloadAction<string>) => {
             const code = action.payload.toUpperCase();
-            if (validCoupons[code]) {
-                state.discount = validCoupons[code];
+            if (state.couponCode === code) return;
+            const percent = findCoupon(state.settings.coupons, code)?.percent;
+            if (percent) {
+                state.discount = percent;
                 state.couponCode = code;
-                toast.success(`Coupon applied: ${code} - ${validCoupons[code]}% off!`, {
+                toast.success(`Coupon applied: ${code} - ${percent}% off!`, {
                     position: "top-right",
                     autoClose: 2500,
                 });
@@ -174,35 +122,41 @@ const cartSlice = createSlice({
 });
 
 export const {
+    hydrateCart,
+    setSettings,
     addToCart,
     removeFromCart,
     clearCart,
     increaseQuantity,
     decreaseQuantity,
-    setShippingCost,
-    setDiscount,
-    setTaxRate,
     selectShippingOption,
     applyCoupon,
 } = cartSlice.actions;
 
 export default cartSlice.reducer;
 
-export const selectCartSummary = (state: RootState) => {
-    const subtotal = state.cart.items.reduce((sum, item) => {
-        const price = item.source === "api" ? item.isPriceRange : item.price;
-        return sum + (Number(price) || 0) * item.quantity;
-    }, 0);
+export const selectCartSummary = createSelector(
+    [
+        (state: RootState) => state.cart.items,
+        (state: RootState) => state.cart.discount,
+        (state: RootState) => state.cart.selectedShippingId,
+        (state: RootState) => state.cart.settings,
+    ],
+    (items, discount, shippingId, settings) => {
+        const shipping = settings.shippingOptions.find((option) => option.id === shippingId)?.price ?? 0;
+        const totals = calculateTotals(
+            items,
+            discount,
+            shipping,
+            settings.taxPercent
+        );
 
-    const discountAmount = (subtotal * (state.cart.discount || 0)) / 100;
-    const taxAmount = (subtotal - discountAmount) * (state.cart.taxRate || 0);
-    const total = subtotal - discountAmount + taxAmount + (state.cart.shippingCost || 0);
-
-    return {
-        subtotal,
-        discountAmount,
-        taxAmount,
-        shipping: state.cart.shippingCost || 0,
-        total,
-    };
-};
+        return {
+            subtotal: totals.subtotalCents / 100,
+            discountAmount: totals.discountCents / 100,
+            taxAmount: totals.taxCents / 100,
+            shipping: totals.shippingCents / 100,
+            total: totals.totalCents / 100,
+        };
+    }
+);
