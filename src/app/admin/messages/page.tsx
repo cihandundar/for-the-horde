@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import React from 'react'
 import { FiCornerUpLeft } from 'react-icons/fi'
 import { DeleteButton, ReadToggle } from '@/components/admin/RowActions'
-import { Empty, PageHeader, Pager, rowAction, Tabs } from '@/components/admin/ui'
+import { Badge, Empty, PageHeader, Pager, rowAction, Tabs, Toolbar } from '@/components/admin/ui'
 import { getAdmin } from '@/lib/admin'
 import { formatDate, pageCount, readListParams, type SearchParams } from '@/lib/admin-list'
 import prismadb from '@/lib/prismadb'
@@ -21,18 +21,20 @@ export default async function AdminMessagesPage({ searchParams }: { searchParams
     return (
         <>
             <PageHeader title="Mesajlar" />
-            <Tabs tabs={[
-                { label: 'Tümü', href: '/admin/messages', count: total, active: !unreadOnly },
-                { label: 'Okunmamış', href: '/admin/messages?filter=unread', count: unread, active: unreadOnly },
-            ]} />
+            <Toolbar>
+                <Tabs tabs={[
+                    { label: 'Tümü', href: '/admin/messages', count: total, active: !unreadOnly },
+                    { label: 'Okunmamış', href: '/admin/messages?filter=unread', count: unread, active: unreadOnly },
+                ]} />
+            </Toolbar>
             {messages.length === 0 ? <Empty>Mesaj yok.</Empty> : (
                 <div className="panel divide-y divide-line">
                     {messages.map((message) => (
                         <article key={message.id} className="p-5">
                             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                                <h2 className={message.read ? 'font-medium' : 'font-bold'}>
+                                <h2 className={message.read ? 'font-medium text-ink-soft' : 'font-bold'}>
                                     {message.name}
-                                    {!message.read && <span className="ml-2 px-2 py-0.5 rounded-md bg-gold text-sm font-medium">Yeni</span>}
+                                    {!message.read && <span className="ml-2 align-middle"><Badge tone="warn">Yeni</Badge></span>}
                                 </h2>
                                 <span className="text-sm text-muted">{formatDate(message.createdAt)}</span>
                             </div>

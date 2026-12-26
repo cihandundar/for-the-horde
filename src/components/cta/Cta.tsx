@@ -1,17 +1,20 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
+import { getContent } from '@/lib/site-content'
 
-export default function Cta(): React.ReactElement {
+export default async function Cta(): Promise<React.ReactElement | null> {
+    const { cta } = await getContent()
+    if (!cta.title) return null
+
     return (
-        <section className="shell section">
-            <div className="bg-surface rounded-2xl overflow-hidden grid md:grid-cols-2 items-center">
-                <div className="p-8 md:p-14">
-                    <h2 className="heading text-3xl md:text-5xl">Yenilenmeye hazır mısınız?</h2>
-                    <p className="text-lg text-muted mt-4 max-w-[36ch]">En yeni akıllı telefonları keşfedin. Güçlü, şık ve uygun fiyatlı.</p>
-                    <Link href="/products" className="btn btn-brand mt-8">Alışverişe başlayın</Link>
+        <section className="shell py-4">
+            <div className="on-dark bg-ink text-white rounded-2xl overflow-hidden grid md:grid-cols-2 items-center gap-6 px-6 py-9 sm:px-10 lg:px-14">
+                <div>
+                    <h2 className="heading text-3xl md:text-4xl">{cta.title}</h2>
+                    {cta.text && <p className="text-lg text-white/80 mt-3 max-w-[40ch]">{cta.text}</p>}
+                    {cta.buttonText && <Link href={cta.buttonLink} className="btn btn-brand mt-6">{cta.buttonText}</Link>}
                 </div>
-                <Image src="/images/cta-phone.jpg" alt="" width={465} height={890} className="h-72 md:h-96 w-auto mx-auto pb-8 md:py-8 md:pb-8 mix-blend-multiply" />
+                {cta.image && <img src={cta.image} alt="" loading="lazy" className="h-56 md:h-72 w-full object-contain" />}
             </div>
         </section>
     )

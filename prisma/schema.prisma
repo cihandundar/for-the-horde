@@ -79,6 +79,7 @@ model Products {
   categoryId  String  @map("category_id")
   sku         String
   price       Float
+  oldPrice    Float? // Shown crossed out next to the price when the product is on sale
   currency    String
   stock       Int
   description String

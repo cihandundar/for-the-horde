@@ -6,7 +6,7 @@ export default function ProductImage({ src, alt, className = '' }: { src?: strin
     return (
         <div className={`bg-surface overflow-hidden grid place-items-center ${className}`}>
             {src
-                ? <img src={src} alt={alt} loading="lazy" className="w-full h-full object-contain mix-blend-multiply" />
+                ? <img src={src} alt={alt} loading="lazy" className="w-full h-full object-cover mix-blend-multiply" />
                 : <FiImage aria-hidden className="text-3xl text-muted" />}
         </div>
     )

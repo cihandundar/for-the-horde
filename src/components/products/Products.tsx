@@ -8,7 +8,7 @@ export default function Products(): React.ReactElement {
     const { products, loading, error } = useProducts('limit=8')
 
     return (
-        <section className="section bg-white">
+        <section className="section">
             <div className="shell">
                 <SectionHeader title="Yeni gelenler" link={{ href: '/products', label: 'Tüm ürünler' }} />
                 <ProductGrid products={products} loading={loading} error={error} empty="Henüz ürün yok." />

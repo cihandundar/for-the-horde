@@ -18,7 +18,7 @@ export default function BlogGrid({ limit }: { limit?: number }) {
     if (blogs.length === 0) return <p className="panel p-8 text-center text-muted">Henüz yazı yok.</p>
 
     return (
-        <div className={`grid sm:grid-cols-2 gap-x-6 gap-y-10 ${limit ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+        <div className={`grid sm:grid-cols-2 gap-x-5 gap-y-8 ${limit ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
             {blogs.slice(0, limit).map((blog) => <BlogCard key={blog.id} blog={blog} />)}
         </div>
     )

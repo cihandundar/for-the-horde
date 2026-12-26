@@ -9,6 +9,7 @@ const NAMES: Record<string, string> = {
     blog: "Blog",
     "about-us": "Hakkımızda",
     "contact-us": "İletişim",
+    favorites: "Favorilerim",
 };
 
 const formatSegment = (segment: string) =>
@@ -29,8 +30,8 @@ const Breadcrumb: React.FC<BreadcrumbProps> = ({ title, compact }) => {
     const currentTitle = title || formatSegment(segments[segments.length - 1]);
 
     return (
-        <section className="bg-surface border-b border-line">
-            <div className={`shell ${compact ? "py-4" : "py-8 md:py-12"}`}>
+        <section>
+            <div className={`shell ${compact ? "pt-5" : "pt-5 md:pt-7"}`}>
                 <nav aria-label="Sayfa yolu" className="text-sm text-muted">
                     <ol className="flex flex-wrap items-center gap-2">
                         <li>
@@ -53,7 +54,7 @@ const Breadcrumb: React.FC<BreadcrumbProps> = ({ title, compact }) => {
                         })}
                     </ol>
                 </nav>
-                {!compact && <h1 className="heading text-3xl md:text-5xl mt-3 break-words">{currentTitle}</h1>}
+                {!compact && <h1 className="heading text-3xl md:text-4xl mt-2 break-words">{currentTitle}</h1>}
             </div>
         </section>
     );

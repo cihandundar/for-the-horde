@@ -1,5 +1,6 @@
 "use client"
 import React, { useState } from 'react'
+import { FiStar, FiTrash2, FiUpload } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 import { adminRequest, errorMessage } from './request'
 import { inputClass, secondaryButton } from './ui'
@@ -37,35 +38,31 @@ export default function ImageField({ label, value, max, onChange }: Props) {
         }
     }
 
+    const small = 'grid place-items-center w-8 h-8 rounded-md bg-black/70 text-white hover:bg-black'
+
     return (
-        <fieldset className="flex flex-col gap-3">
-            <legend className="font-medium mb-1">{label}</legend>
+        <fieldset className="min-w-0">
+            <legend className="text-sm font-semibold mb-1.5">{label}</legend>
             <div className="flex flex-wrap gap-3">
                 {value.map((image, index) => (
-                    <div key={`${image}-${index}`} className="border border-line rounded-lg p-2 flex flex-col items-center gap-1 text-sm">
-                        <img src={image} alt="" className="w-24 h-24 object-contain" />
-                        {max > 1 && index === 0 && <span className="text-muted">Ana görsel</span>}
-                        {index > 0 && (
-                            <button type="button" className="text-brand font-medium cursor-pointer" onClick={() => onChange([image, ...value.filter((_, i) => i !== index)])}>
-                                Ana görsel yap
-                            </button>
-                        )}
-                        <button type="button" className="text-red-700 cursor-pointer" onClick={() => onChange(value.filter((_, i) => i !== index))}>
-                            Kaldır
-                        </button>
+                    <div key={`${image}-${index}`} className="relative w-32 h-32 rounded-xl border border-line bg-[repeating-conic-gradient(#e9e9ec_0_25%,#fff_0_50%)] bg-[length:16px_16px] overflow-hidden">
+                        <img src={image} alt="" className="w-full h-full object-contain" />
+                        <div className="absolute right-1.5 top-1.5 flex gap-1">
+                            {index > 0 && <button type="button" title="Ana görsel yap" aria-label="Ana görsel yap" className={small} onClick={() => onChange([image, ...value.filter((_, i) => i !== index)])}><FiStar aria-hidden /></button>}
+                            <button type="button" title="Kaldır" aria-label="Görseli kaldır" className={small} onClick={() => onChange(value.filter((_, i) => i !== index))}><FiTrash2 aria-hidden /></button>
+                        </div>
+                        {max > 1 && index === 0 && <span className="absolute left-1.5 bottom-1.5 px-2 py-0.5 rounded-md bg-gold text-on-gold text-xs font-bold">Ana görsel</span>}
                     </div>
                 ))}
+                {(max === 1 || value.length < max) && (
+                    <label className="w-32 h-32 rounded-xl border border-dashed border-line-strong grid place-content-center justify-items-center gap-2 text-sm text-muted text-center cursor-pointer hover:border-gold hover:text-ink focus-within:border-gold focus-within:text-ink">
+                        <FiUpload aria-hidden className="text-xl" />
+                        {uploading ? 'Yükleniyor...' : max === 1 && value.length ? 'Değiştir' : 'Görsel yükle'}
+                        <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple={max > 1} disabled={uploading} onChange={upload} className="sr-only" />
+                    </label>
+                )}
             </div>
-            <input
-                type="file"
-                aria-label={`${label}: dosya yükle`}
-                accept="image/jpeg,image/png,image/gif,image/webp"
-                multiple={max > 1}
-                disabled={uploading}
-                onChange={upload}
-                className="text-sm file:mr-3 file:px-4 file:py-2 file:rounded-lg file:border-0 file:bg-surface file:font-medium file:cursor-pointer"
-            />
-            <div className="flex gap-2">
+            <div className="flex gap-2 mt-3">
                 <input
                     type="url"
                     value={url}
@@ -86,7 +83,6 @@ export default function ImageField({ label, value, max, onChange }: Props) {
                     Ekle
                 </button>
             </div>
-            {uploading && <span className="text-sm text-muted">Yükleniyor...</span>}
         </fieldset>
     )
 }

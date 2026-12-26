@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest } from "next/server";
 import { AdminError, adminRoute, readBody } from "@/lib/admin";
 import { adminResources } from "@/lib/admin-resources";
@@ -21,6 +22,8 @@ export async function PUT(request: NextRequest, context: Context) {
     return adminRoute(async (admin) => {
         const { resource, id } = await resolve(context, "update");
         await resource.update!(id, await readBody(request), admin);
+        // The category menu is on every page.
+        revalidatePath("/", "layout");
     });
 }
 
@@ -28,5 +31,6 @@ export async function DELETE(_request: NextRequest, context: Context) {
     return adminRoute(async () => {
         const { resource, id } = await resolve(context, "remove");
         await resource.remove!(id);
+        revalidatePath("/", "layout");
     });
 }

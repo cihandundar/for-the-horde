@@ -8,7 +8,7 @@ import { inputClass, primaryButton, secondaryButton } from './ui'
 
 export type Field = { name: string; label: string; hint?: string; /** Shown in the narrow column on the right. */ side?: boolean } & (
     | { type: 'text' | 'textarea' | 'checkbox' | 'image' | 'images' | 'tags' | 'pairs' }
-    | { type: 'number'; step: string; min: number }
+    | { type: 'number'; step: string; min: number; optional?: boolean }
     | { type: 'select'; options: string[] }
 )
 
@@ -29,7 +29,7 @@ function toState(field: Field, value: unknown): Value {
 
 function toBody(field: Field, value: Value): unknown {
     switch (field.type) {
-        case 'number': return Number(value)
+        case 'number': return value === '' ? null : Number(value)
         case 'image': return (value as string[])[0] ?? ''
         case 'tags': return String(value).split(',').map((tag) => tag.trim()).filter(Boolean)
         case 'pairs':
@@ -79,9 +79,9 @@ export default function ResourceForm({ resource, id, fields, initial = {} }: {
             onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set(field.name, e.target.value),
         }
         switch (field.type) {
-            case 'textarea': return <textarea {...common} rows={8} required />
+            case 'textarea': return <textarea {...common} rows={field.name === 'content' ? 18 : 8} required />
             case 'pairs': return <textarea {...common} rows={6} />
-            case 'number': return <input {...common} type="number" step={field.step} min={field.min} required />
+            case 'number': return <input {...common} type="number" step={field.step} min={field.min} required={!field.optional} />
             case 'select':
                 return (
                     <select {...common} required>
@@ -107,17 +107,17 @@ export default function ResourceForm({ resource, id, fields, initial = {} }: {
         }
         if (field.type === 'checkbox') {
             return (
-                <label key={field.name} className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" className="w-5 h-5 accent-gold" checked={values[field.name] as boolean} onChange={(e) => set(field.name, e.target.checked)} />
+                <label key={field.name} className="flex items-center justify-between gap-3 min-h-10 cursor-pointer font-medium">
                     {field.label}
+                    <input type="checkbox" role="switch" className="switch" checked={values[field.name] as boolean} onChange={(e) => set(field.name, e.target.checked)} />
                 </label>
             )
         }
         return (
             <div key={field.name}>
-                <label htmlFor={field.name} className="block font-medium mb-1.5">{field.label}</label>
+                <label htmlFor={field.name} className="block text-sm font-semibold mb-1.5">{field.label}</label>
                 {renderInput(field)}
-                {field.hint && <p className="text-sm text-muted mt-1">{field.hint}</p>}
+                {field.hint && <p className="text-xs text-muted mt-1.5">{field.hint}</p>}
             </div>
         )
     }
@@ -126,12 +126,12 @@ export default function ResourceForm({ resource, id, fields, initial = {} }: {
     const side = fields.filter((field) => field.side)
 
     return (
-        <form onSubmit={submit} className={side.length ? '' : 'max-w-2xl'}>
+        <form onSubmit={submit} className={side.length ? '' : '!max-w-2xl'}>
             <div className={side.length ? 'grid lg:grid-cols-[1fr_320px] gap-6 items-start' : ''}>
                 <div className="panel p-5 md:p-6 flex flex-col gap-6 min-w-0">{main.map(renderField)}</div>
                 {side.length > 0 && <div className="panel p-5 md:p-6 flex flex-col gap-5">{side.map(renderField)}</div>}
             </div>
-            <div className="sticky bottom-0 flex gap-3 py-4 bg-surface">
+            <div className="sticky bottom-0 z-10 flex gap-3 py-4 mt-2 bg-[#151618]/90 backdrop-blur">
                 <button type="submit" disabled={saving} className={primaryButton}>{saving ? 'Kaydediliyor...' : 'Kaydet'}</button>
                 <button type="button" onClick={() => router.push(`/admin/${resource}`)} className={secondaryButton}>Vazgeç</button>
             </div>

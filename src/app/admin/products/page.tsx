@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import React from 'react'
-import { DeleteButton, EditLink } from '@/components/admin/RowActions'
-import { LOW_STOCK, PageHeader, Pager, RowEnd, Search, StockBadge, Table, Tabs, Thumb } from '@/components/admin/ui'
+import { DeleteButton, EditLink, ViewLink } from '@/components/admin/RowActions'
+import { Badge, LOW_STOCK, PageHeader, Pager, RowEnd, Search, StockBadge, Table, Tabs, Thumb, Toolbar } from '@/components/admin/ui'
 import { getAdmin } from '@/lib/admin'
 import { contains, pageCount, readListParams, type SearchParams } from '@/lib/admin-list'
 import { formatPrice } from '@/lib/format'
@@ -24,12 +24,14 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
 
     return (
         <>
-            <PageHeader title="Ürünler" newHref="/admin/products/new" />
-            <Tabs tabs={[
-                { label: 'Tümü', href: `/admin/products${q && `?${new URLSearchParams({ q })}`}`, count: total, active: !lowOnly },
-                { label: 'Azalan stok', href: `/admin/products?${new URLSearchParams({ stock: 'low', ...(q && { q }) })}`, count: low, active: lowOnly },
-            ]} />
-            <div className="mb-5"><Search placeholder="Ad, SKU veya marka ara" value={q} hidden={{ stock: lowOnly ? 'low' : '' }} /></div>
+            <PageHeader title="Ürünler" newHref="/admin/products/new" newLabel="Yeni ürün" />
+            <Toolbar>
+                <Tabs tabs={[
+                    { label: 'Tümü', href: `/admin/products${q && `?${new URLSearchParams({ q })}`}`, count: total, active: !lowOnly },
+                    { label: 'Azalan stok', href: `/admin/products?${new URLSearchParams({ stock: 'low', ...(q && { q }) })}`, count: low, active: lowOnly },
+                ]} />
+                <Search placeholder="Ad, SKU veya marka ara" value={q} hidden={{ stock: lowOnly ? 'low' : '' }} />
+            </Toolbar>
             <Table columns={['', 'Ürün', 'Marka', 'Kategori', 'Fiyat', 'Stok', 'Popüler', '']} empty={records.length === 0}>
                 {records.map(toProduct).map((record) => (
                     <tr key={record.id}>
@@ -37,10 +39,11 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                         <td className="font-medium">{record.name}<div className="text-sm text-muted font-normal">{record.sku}</div></td>
                         <td>{record.brand}</td>
                         <td>{record.category}</td>
-                        <td className="tabular-nums">{formatPrice(record.price)}</td>
+                        <td className="tabular-nums whitespace-nowrap">{formatPrice(record.price)}{record.oldPrice && <s className="block text-xs text-muted">{formatPrice(record.oldPrice)}</s>}</td>
                         <td><StockBadge stock={record.stock} /></td>
-                        <td>{record.featured ? 'Evet' : '-'}</td>
+                        <td>{record.featured ? <Badge tone="good">Evet</Badge> : <span className="text-muted">Hayır</span>}</td>
                         <RowEnd>
+                            <ViewLink href={`/products/${record.id}`} name={record.name} />
                             <EditLink href={`/admin/products/${record.id}`} name={record.name} />
                             <DeleteButton path={`products/${record.id}`} name={record.name} />
                         </RowEnd>

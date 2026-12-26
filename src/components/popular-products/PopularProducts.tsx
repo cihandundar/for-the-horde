@@ -21,12 +21,12 @@ export default function PopularProducts(): React.ReactElement | null {
                     <Swiper
                         className="cardSlider"
                         modules={[Navigation, Pagination]}
-                        spaceBetween={24}
+                        spaceBetween={16}
                         navigation
                         pagination={{ clickable: true }}
                         breakpoints={{
-                            0: { slidesPerView: 1.25 },
-                            480: { slidesPerView: 2 },
+                            0: { slidesPerView: 1.6 },
+                            480: { slidesPerView: 2.3 },
                             768: { slidesPerView: 3 },
                             1024: { slidesPerView: 4 },
                         }}

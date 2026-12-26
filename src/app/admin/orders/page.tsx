@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import React from 'react'
 import { FiChevronDown } from 'react-icons/fi'
 import { SelectField } from '@/components/admin/RowActions'
-import { Empty, PageHeader, Pager, Search, StatusBadge, Tabs } from '@/components/admin/ui'
+import { Empty, PageHeader, Pager, Search, StatusBadge, Tabs, Toolbar } from '@/components/admin/ui'
 import { getAdmin } from '@/lib/admin'
 import { contains, formatDate, pageCount, readListParams, type SearchParams } from '@/lib/admin-list'
 import { formatPrice } from '@/lib/format'
@@ -44,20 +44,22 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     return (
         <>
             <PageHeader title="Siparişler" text="Siparişi iptal etmek para iadesi yapmaz ve stoğu geri eklemez. İadeyi Stripe panelinden yapın, stoğu ürün sayfasından güncelleyin." />
-            <Tabs tabs={[
-                { label: 'Tümü', href: tabHref(''), count: count(), active: !status },
-                ...ORDER_STATUSES.map((value) => ({ label: orderStatusLabel(value), href: tabHref(value), count: count(value), active: status === value })),
-            ]} />
-            <div className="mb-5"><Search placeholder="Sipariş no veya e-posta ara" value={q} hidden={{ status: status ?? '' }} /></div>
+            <Toolbar>
+                <Tabs tabs={[
+                    { label: 'Tümü', href: tabHref(''), count: count(), active: !status },
+                    ...ORDER_STATUSES.map((value) => ({ label: orderStatusLabel(value), href: tabHref(value), count: count(value), active: status === value })),
+                ]} />
+                <Search placeholder="Sipariş no veya e-posta ara" value={q} hidden={{ status: status ?? '' }} />
+            </Toolbar>
 
             {orders.length === 0 ? <Empty>Sipariş bulunamadı.</Empty> : (
-                <div className="panel divide-y divide-line">
+                <div className="panel divide-y divide-line overflow-hidden">
                     {orders.map((order) => {
                         const items = Array.isArray(order.items) ? (order.items as unknown as Item[]) : []
                         const number = order.id.slice(-8).toUpperCase()
                         return (
                             <details key={order.id} className="group">
-                                <summary className="list-none [&::-webkit-details-marker]:hidden grid grid-cols-[1fr_auto_auto] md:grid-cols-[130px_1fr_auto_120px_auto] items-center gap-x-5 gap-y-1 px-4 md:px-5 py-4 hover:bg-surface/60">
+                                <summary className="list-none [&::-webkit-details-marker]:hidden grid grid-cols-[1fr_auto_auto] md:grid-cols-[130px_1fr_auto_120px_auto] items-center gap-x-5 gap-y-1 px-4 md:px-5 py-4 hover:bg-surface/50">
                                     <span className="font-semibold">{number}</span>
                                     <span className="min-w-0 max-md:row-start-2 max-md:col-span-3">
                                         <span className="block truncate">{emails.get(order.userId) ?? 'Bilinmeyen müşteri'}</span>

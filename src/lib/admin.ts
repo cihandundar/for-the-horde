@@ -10,7 +10,7 @@ export async function getAdmin() {
     const session = await getServerSession(authOptions);
     const email = session?.user?.email;
     if (!email) return null;
-    const user = await prismadb.user.findUnique({ where: { email }, select: { id: true, email: true, role: true } });
+    const user = await prismadb.user.findUnique({ where: { email }, select: { id: true, email: true, name: true, role: true } });
     return user?.role === "admin" ? user : null;
 }
 

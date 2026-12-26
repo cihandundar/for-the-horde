@@ -27,6 +27,8 @@ async function productData(body: Body, id?: string) {
     const brand = text(body, "brand", "Marka");
     const category = text(body, "category", "Kategori");
     const price = Math.round(number(body.price, "Fiyat", 0.01, 999_999) * 100) / 100;
+    const oldPrice = body.oldPrice === null || body.oldPrice === undefined ? null : Math.round(number(body.oldPrice, "Eski fiyat", 0.01, 999_999) * 100) / 100;
+    if (oldPrice !== null && oldPrice <= price) throw new AdminError("Eski fiyat, güncel fiyattan yüksek olmalı");
     const stock = number(body.stock, "Stok", 0, 1_000_000);
     if (!Number.isInteger(stock)) throw new AdminError("Stok tam sayı olmalı");
     if (!Array.isArray(body.images) || body.images.length === 0) throw new AdminError("En az bir görsel ekleyin");
@@ -50,6 +52,7 @@ async function productData(body: Body, id?: string) {
         category,
         categoryId: categoryRecord?.id ?? current?.categoryId ?? "",
         price,
+        oldPrice,
         currency: "USD",
         stock,
         description: text(body, "description", "Açıklama", 5000),

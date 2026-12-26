@@ -10,7 +10,7 @@ export default async function NewCategoriesPage() {
 
     return (
         <>
-            <PageHeader title="Yeni kategori" backHref="/admin/categories" />
+            <PageHeader title="Yeni kategori" back={{ href: '/admin/categories', label: 'Kategoriler' }} />
             <ResourceForm resource="categories" fields={categoryFields} />
         </>
     )

@@ -1,5 +1,6 @@
 "use client"
 import React, { useState } from 'react'
+import { FiShoppingCart } from 'react-icons/fi'
 import { useDispatch } from 'react-redux'
 import QuantityInput from '@/components/cart/QuantityInput'
 import FavoriteButton from '@/components/favorite/FavoriteButton'
@@ -27,8 +28,9 @@ export default function ProductActions({ product }: { product: Product }) {
             <button
                 onClick={() => dispatch(addToCart({ id, name, price, image, quantity }))}
                 disabled={stock <= 0}
-                className="btn btn-brand flex-1 min-w-44"
+                className="btn btn-brand flex-1 min-w-44 !min-h-12"
             >
+                <FiShoppingCart aria-hidden />
                 {stock > 0 ? 'Sepete ekle' : 'Tükendi'}
             </button>
             <FavoriteButton product={{ id, name, price, image }} />

@@ -5,6 +5,8 @@ export interface Product {
     category: string;
     sku: string;
     price: number;
+    /** The price before the discount, when the product is on sale. */
+    oldPrice: number | null;
     stock: number;
     description: string;
     images: string[];

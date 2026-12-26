@@ -1,48 +1,56 @@
 "use client"
 import Link from 'next/link'
 import React from 'react'
+import { FiShoppingCart } from 'react-icons/fi'
 import { useDispatch } from 'react-redux'
 import FavoriteButton from '@/components/favorite/FavoriteButton'
-import StarRating from '@/components/rating/StarRating'
-import { formatPrice } from '@/lib/format'
 import { addToCart } from '@/redux/features/cardSlice'
 import { AppDispatch } from '@/redux/store'
+import { FaStar } from 'react-icons/fa'
 import type { Product } from '@/types/product'
+import Price, { discountPercent } from './Price'
 import ProductImage from './ProductImage'
 
 export default function ProductCard({ product }: { product: Product }) {
     const dispatch = useDispatch<AppDispatch>()
-    const { id, name, price, stock } = product
-    const image = product.images[0] ?? ''
+    const { id, name, price, oldPrice, stock } = product
+    const [image = '', second] = product.images
 
     return (
-        <article className="group h-full flex flex-col">
-            <div className="relative">
-                <Link href={`/products/${id}`} className="block">
-                    <ProductImage src={image} alt={name} className={`aspect-square rounded-xl ${stock > 0 ? '' : 'opacity-60'}`} />
-                </Link>
-                {stock <= 0 && <span className="absolute left-3 top-3 bg-ink text-white text-sm font-medium px-2.5 py-1 rounded-md">Tükendi</span>}
-                <FavoriteButton product={{ id, name, price, image }} className="absolute right-3 top-3" />
-            </div>
-            <div className="flex flex-col flex-1 pt-4">
-                <div className="text-sm text-muted">{product.brand}</div>
-                <h3 className="text-lg font-semibold leading-snug break-words">
-                    <Link href={`/products/${id}`} className="group-hover:underline underline-offset-4 decoration-brand decoration-2">{name}</Link>
-                </h3>
-                {product.rating && (
-                    <div className="flex items-center gap-1.5 mt-1 text-sm text-muted">
-                        <StarRating rating={product.rating.average} /> {product.rating.average}
-                    </div>
+        <article className="group panel relative h-full flex flex-col p-2.5 sm:p-3 transition-shadow hover:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.22)]">
+            <Link href={`/products/${id}`} tabIndex={-1} aria-hidden className="relative block">
+                <ProductImage src={image} alt="" className={`aspect-square rounded-lg ${stock > 0 ? '' : 'opacity-50'}`} />
+                {second && stock > 0 && (
+                    <ProductImage src={second} alt="" className="absolute inset-0 rounded-lg opacity-0 transition-opacity duration-200 group-hover:opacity-100 max-md:hidden" />
                 )}
-                <div className="mt-auto pt-3 flex items-center justify-between gap-3">
-                    <span className="text-xl font-bold tabular-nums">{formatPrice(price)}</span>
+            </Link>
+            <div className="absolute left-4 top-4 flex flex-col items-start gap-1.5 text-xs font-bold pointer-events-none">
+                {oldPrice && <span className="bg-bad text-white px-2 py-1 rounded-md">%{discountPercent(price, oldPrice)} indirim</span>}
+                {stock <= 0 && <span className="bg-ink text-white px-2 py-1 rounded-md">Tükendi</span>}
+            </div>
+            <FavoriteButton product={{ id, name, price, image }} className="absolute right-3.5 top-3.5" />
+
+            <div className="flex flex-col flex-1 px-1 pt-3">
+                <div className="flex items-center justify-between gap-2 text-sm text-muted">
+                    <span className="truncate">{product.brand}</span>
+                    {product.rating && (
+                        <span className="inline-flex items-center gap-1 shrink-0" aria-label={`5 üzerinden ${product.rating.average} puan, ${product.rating.count} değerlendirme`}>
+                            <FaStar aria-hidden className="text-gold" /> {product.rating.average}
+                        </span>
+                    )}
+                </div>
+                <h3 className="font-semibold leading-snug mt-0.5 line-clamp-2 break-words">
+                    <Link href={`/products/${id}`} className="hover:underline underline-offset-4">{name}</Link>
+                </h3>
+                <div className="mt-auto pt-3 flex flex-col gap-3">
+                    <Price price={price} oldPrice={oldPrice} />
                     <button
                         onClick={() => dispatch(addToCart({ id, name, price, image, quantity: 1 }))}
                         disabled={stock <= 0}
                         aria-label={`${name} ürününü sepete ekle`}
-                        className="btn btn-ink !px-4 whitespace-nowrap"
+                        className="btn btn-brand w-full !px-3 whitespace-nowrap max-sm:text-sm"
                     >
-                        Sepete ekle
+                        <FiShoppingCart aria-hidden /> {stock > 0 ? 'Sepete ekle' : 'Tükendi'}
                     </button>
                 </div>
             </div>

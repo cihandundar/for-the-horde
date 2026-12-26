@@ -14,7 +14,7 @@ export default function FavoriteButton({ product, className = '' }: { product: F
             type="button"
             aria-pressed={isActive}
             aria-label={isActive ? `${product.name} ürününü favorilerden çıkar` : `${product.name} ürününü favorilere ekle`}
-            className={`grid place-items-center w-11 h-11 shrink-0 rounded-lg bg-white border border-line text-xl hover:border-ink ${isActive ? 'text-brand' : ''} ${className}`}
+            className={`grid place-items-center w-11 h-11 shrink-0 rounded-full bg-white border border-line text-lg hover:border-ink ${isActive ? 'text-bad' : ''} ${className}`}
             onClick={() => dispatch(toggleFavorite(product))}
         >
             <FiHeart aria-hidden className={isActive ? 'fill-current' : ''} />

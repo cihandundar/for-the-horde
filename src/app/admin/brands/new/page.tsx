@@ -10,7 +10,7 @@ export default async function NewBrandsPage() {
 
     return (
         <>
-            <PageHeader title="Yeni marka" backHref="/admin/brands" />
+            <PageHeader title="Yeni marka" back={{ href: '/admin/brands', label: 'Markalar' }} />
             <ResourceForm resource="brands" fields={brandFields} />
         </>
     )

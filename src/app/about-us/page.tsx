@@ -10,15 +10,15 @@ export default async function AboutUs() {
     return (
         <>
             <Breadcrumb title="Hakkımızda" />
-            <div className="shell section flex flex-col gap-16 md:gap-24">
+            <div className="shell section flex flex-col gap-12 md:gap-16">
                 {about.map((section, index) => (
                     <section key={index} className={section.image ? 'grid lg:grid-cols-2 gap-8 lg:gap-16 items-center' : 'max-w-3xl'}>
                         {section.image && (
                             <img src={section.image} alt="" loading="lazy" className={`w-full max-w-[520px] mx-auto rounded-2xl ${index % 2 ? 'lg:order-last' : ''}`} />
                         )}
                         <div>
-                            {section.title && <h2 className="heading text-3xl md:text-4xl mb-5">{section.title}</h2>}
-                            <RichText text={section.text} className="text-lg max-w-[65ch]" />
+                            {section.title && <h2 className="heading text-2xl md:text-3xl mb-4">{section.title}</h2>}
+                            <RichText text={section.text} className="max-w-[65ch]" />
                         </div>
                     </section>
                 ))}

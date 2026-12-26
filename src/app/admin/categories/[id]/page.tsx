@@ -16,7 +16,7 @@ export default async function EditCategoriesPage({ params }: { params: Promise<{
 
     return (
         <>
-            <PageHeader title="Kategoriyi düzenle" backHref="/admin/categories" />
+            <PageHeader title="Kategoriyi düzenle" back={{ href: '/admin/categories', label: 'Kategoriler' }} />
             <ResourceForm resource="categories" id={id} fields={categoryFields} initial={{ ...record }} />
         </>
     )

@@ -3,9 +3,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { signOut } from 'next-auth/react'
-import React, { useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useState } from 'react'
 import type { IconType } from 'react-icons'
-import { FiBox, FiEdit3, FiExternalLink, FiFileText, FiGrid, FiLogOut, FiMail, FiMenu, FiSettings, FiShoppingCart, FiTag, FiUsers, FiAward, FiX } from 'react-icons/fi'
+import { FiAward, FiBox, FiEdit3, FiExternalLink, FiFileText, FiGrid, FiLogOut, FiMail, FiMenu, FiSettings, FiShoppingCart, FiTag, FiUsers, FiX } from 'react-icons/fi'
 
 const GROUPS: { title?: string; links: [label: string, href: string, icon: IconType][] }[] = [
     { links: [['Genel bakış', '/admin', FiGrid]] },
@@ -18,15 +18,25 @@ const GROUPS: { title?: string; links: [label: string, href: string, icon: IconT
         links: [['Ürünler', '/admin/products', FiBox], ['Kategoriler', '/admin/categories', FiTag], ['Markalar', '/admin/brands', FiAward]],
     },
     {
-        title: 'Site',
-        links: [['Blog', '/admin/blogs', FiEdit3], ['Site içeriği', '/admin/content', FiFileText], ['Ayarlar', '/admin/settings', FiSettings]],
+        title: 'İçerik',
+        links: [['Blog yazıları', '/admin/blogs', FiEdit3], ['Site içeriği', '/admin/content', FiFileText], ['Ayarlar', '/admin/settings', FiSettings]],
     },
 ]
 
-export default function AdminShell({ email, counts, children }: {
+const OpenMenu = createContext<() => void>(() => {})
+
+/** Opens the side menu on small screens. Lives in the header of each page. */
+export function MenuButton() {
+    return <button className="lg:hidden grid place-items-center w-11 h-11 -ml-2 rounded-lg text-xl hover:bg-surface" aria-label="Menüyü aç" onClick={useContext(OpenMenu)}><FiMenu aria-hidden /></button>
+}
+
+export default function AdminShell({ email, name, counts, alerts, children }: {
     email: string
-    /** Numbers shown next to a menu link, by address. */
+    name: string
+    /** The number of records shown next to a menu link, by address. */
     counts: Record<string, number>
+    /** Like counts, for records that wait for the admin. */
+    alerts: Record<string, number>
     children: React.ReactNode
 }) {
     const pathname = usePathname()
@@ -35,26 +45,42 @@ export default function AdminShell({ email, counts, children }: {
 
     useEffect(() => setOpen(false), [pathname])
 
+    useEffect(() => {
+        if (!open) return
+        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+        document.addEventListener('keydown', onKey)
+        document.documentElement.style.overflow = 'hidden'
+        return () => {
+            document.removeEventListener('keydown', onKey)
+            document.documentElement.style.overflow = ''
+        }
+    }, [open])
+
     const logout = async () => {
         await signOut({ redirect: false })
         router.push('/')
     }
 
+    const item = 'flex items-center gap-3 w-full px-3 min-h-10 rounded-lg text-[0.90625rem]'
+
     return (
-        <div className="min-h-screen bg-surface lg:grid lg:grid-cols-[248px_1fr]">
-            {open && <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setOpen(false)} />}
-            <aside className={`bg-ink text-white z-40 w-[248px] h-dvh overflow-y-auto flex flex-col fixed lg:sticky top-0 left-0 ${open ? '' : 'max-lg:hidden'}`}>
-                <div className="flex items-center justify-between h-16 px-5 border-b border-white/10 shrink-0">
-                    <Link href="/admin" className="flex items-center gap-2.5">
-                        <Image src="/images/logo-gold.png" alt="" width={36} height={36} />
-                        <span className="heading text-lg text-gold">Warcraft</span>
+        <div className="admin min-h-screen lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
+            <div aria-hidden className={`fixed inset-0 z-30 bg-black/60 lg:hidden transition-opacity duration-300 ${open ? '' : 'opacity-0 pointer-events-none'}`} onClick={() => setOpen(false)} />
+            <aside className={`bg-side border-r border-line z-40 w-[256px] h-dvh overflow-y-auto flex flex-col fixed lg:sticky top-0 left-0 transition-[translate,visibility] duration-300 ease-out ${open ? 'shadow-2xl' : 'max-lg:-translate-x-full max-lg:invisible'}`}>
+                <div className="flex items-center justify-between px-5 pt-5 pb-3 shrink-0">
+                    <Link href="/admin" className="flex items-center gap-3">
+                        <Image src="/images/logo-gold.png" alt="" width={38} height={38} />
+                        <span>
+                            <span className="wordmark block text-base text-gold">Warcraft</span>
+                            <span className="block text-xs text-muted mt-0.5">Yönetim paneli</span>
+                        </span>
                     </Link>
                     <button className="lg:hidden grid place-items-center w-11 h-11 -mr-3 text-xl" aria-label="Menüyü kapat" onClick={() => setOpen(false)}><FiX aria-hidden /></button>
                 </div>
-                <nav aria-label="Yönetim menüsü" className="p-3 flex flex-col gap-5">
+                <nav aria-label="Yönetim menüsü" className="px-3 pb-4 flex flex-col gap-4">
                     {GROUPS.map((group, index) => (
                         <div key={index}>
-                            {group.title && <div className="px-3 mb-1.5 text-sm text-white/60">{group.title}</div>}
+                            {group.title && <div className="px-3 mb-1 text-xs font-semibold text-muted">{group.title}</div>}
                             {group.links.map(([label, href, Icon]) => {
                                 const active = href === '/admin' ? pathname === href : pathname.startsWith(href)
                                 return (
@@ -62,30 +88,35 @@ export default function AdminShell({ email, counts, children }: {
                                         key={href}
                                         href={href}
                                         aria-current={active ? 'page' : undefined}
-                                        className={`flex items-center gap-3 px-3 min-h-10 rounded-lg ${active ? 'bg-ink-soft text-gold font-medium' : 'text-white/85 hover:bg-ink-soft hover:text-white'}`}
+                                        className={`${item} ${active ? 'bg-gold/15 text-ink font-semibold' : 'text-ink-soft hover:bg-surface hover:text-ink'}`}
                                     >
-                                        <Icon aria-hidden className="text-lg shrink-0" />
+                                        <Icon aria-hidden className={`text-lg shrink-0 ${active ? 'text-gold' : 'text-muted'}`} />
                                         {label}
-                                        {counts[href] > 0 && (
-                                            <span className="ml-auto min-w-6 px-1.5 rounded-full bg-gold text-ink text-xs font-bold leading-5 text-center tabular-nums">{counts[href]}</span>
-                                        )}
+                                        {alerts[href] > 0
+                                            ? <span className="ml-auto min-w-6 px-1.5 rounded-full bg-gold text-on-gold text-xs font-bold leading-5 text-center tabular-nums">{alerts[href]}</span>
+                                            : counts[href] !== undefined && <span className="ml-auto text-xs text-muted tabular-nums">{counts[href]}</span>}
                                     </Link>
                                 )
                             })}
                         </div>
                     ))}
                 </nav>
+                <div className="mt-auto p-3 border-t border-line shrink-0">
+                    <div className="flex items-center gap-3 px-3 py-2">
+                        <span aria-hidden className="grid place-items-center w-9 h-9 shrink-0 rounded-full bg-surface text-gold font-bold">{(name || email).charAt(0).toLocaleUpperCase('tr')}</span>
+                        <span className="min-w-0 text-sm leading-tight">
+                            <span className="block font-semibold truncate">{name || 'Yönetici'}</span>
+                            <span className="block text-xs text-muted truncate">{email}</span>
+                        </span>
+                    </div>
+                    <Link href="/home" className={`${item} text-ink-soft hover:bg-surface`}><FiExternalLink aria-hidden className="text-lg text-muted" /> Mağazayı gör</Link>
+                    <button onClick={logout} className={`${item} text-ink-soft hover:bg-surface`}><FiLogOut aria-hidden className="text-lg text-muted" /> Çıkış yap</button>
+                </div>
             </aside>
 
-            <div className="min-w-0">
-                <header className="sticky top-0 z-20 h-16 bg-white border-b border-line flex items-center gap-2 px-4 md:px-8">
-                    <button className="lg:hidden grid place-items-center w-11 h-11 -ml-2 rounded-lg text-xl hover:bg-surface" aria-label="Menüyü aç" aria-expanded={open} onClick={() => setOpen(true)}><FiMenu aria-hidden /></button>
-                    <Link href="/home" className="inline-flex items-center gap-2 font-medium px-2 min-h-11 hover:text-brand"><FiExternalLink aria-hidden /> Mağazayı gör</Link>
-                    <span className="ml-auto text-sm text-muted truncate max-sm:hidden">{email}</span>
-                    <button onClick={logout} className="max-sm:ml-auto inline-flex items-center gap-2 px-3 min-h-11 rounded-lg font-medium hover:bg-surface whitespace-nowrap"><FiLogOut aria-hidden /> Çıkış yap</button>
-                </header>
-                <main className="p-4 md:p-8 max-w-[1440px]">{children}</main>
-            </div>
+            <OpenMenu value={() => setOpen(true)}>
+                <main className="min-w-0 px-4 md:px-8 pb-16 [&>*]:max-w-[1320px] [&>header]:max-w-none">{children}</main>
+            </OpenMenu>
         </div>
     )
 }

@@ -1,19 +1,45 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
   --font-display: var(--font-cinzel), Georgia, serif;
 
-  /* Taken from the gold emblem. Gold is a fill, with dark text on it. */
+  /* Gold comes from the emblem. It is a fill, with dark text on it. */
   --color-gold: #f2b01e;
-  --color-gold-light: #ffcb52;
+  --color-gold-light: #ffc845;
+  --color-on-gold: #17181b;
   /* Gold is too light to read on white, so text and thin lines use bronze. */
   --color-brand: #855300;
-  --color-ink: #1a140d;
-  --color-ink-soft: #33281a;
-  --color-surface: #f5f3ef;
-  --color-line: #e0dbd2;
-  --color-muted: #655d52;
+  --color-ink: #17181b;
+  --color-ink-soft: #26282d;
+  --color-card: #fff;
+  --color-side: #111214;
+  --color-surface: #f4f4f6;
+  --color-line: #e3e4e8;
+  --color-line-strong: #8d919b;
+  --color-muted: #5c606a;
+  --color-good: #15803d;
+  --color-warn: #a35200;
+  --color-bad: #b91c1c;
+}
+
+/* The admin panel is dark: the same names, other values. */
+.admin {
+  color-scheme: dark;
+  --color-brand: #f2b01e;
+  --color-ink: #f4f5f7;
+  --color-ink-soft: #d5d8de;
+  --color-card: #1c1d20;
+  --color-surface: #26282d;
+  --color-line: #2e3138;
+  --color-line-strong: #4a4e58;
+  --color-muted: #a0a6b1;
+  --color-good: #6fcf97;
+  --color-warn: #f5c451;
+  --color-bad: #ff8080;
+  color: var(--color-ink);
+  background: #151618;
+  font-size: 0.9375rem;
 }
 
 @layer base {
@@ -32,7 +58,7 @@
     outline-offset: 2px;
   }
 
-  .bg-ink :focus-visible {
+  .on-dark :focus-visible {
     outline-color: var(--color-gold);
   }
 
@@ -55,15 +81,22 @@
 }
 
 @utility section {
-  padding-block: clamp(3.5rem, 7vw, 6rem);
+  padding-block: clamp(2.25rem, 4.5vw, 4rem);
 }
 
 @utility heading {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* The shop name next to the emblem. */
+@utility wordmark {
   font-family: var(--font-display);
   font-weight: 700;
   text-transform: uppercase;
-  line-height: 1.08;
-  text-wrap: balance;
+  line-height: 1;
 }
 
 @utility btn {
@@ -73,8 +106,8 @@
   gap: 0.5rem;
   min-height: 2.75rem;
   padding: 0.5rem 1.5rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
+  border-radius: 0.625rem;
+  font-weight: 700;
   text-align: center;
   transition: background-color 150ms, border-color 150ms, color 150ms;
 
@@ -86,7 +119,7 @@
 
 @utility btn-brand {
   background: var(--color-gold);
-  color: var(--color-ink);
+  color: var(--color-on-gold);
 
   &:hover:not(:disabled) {
     background: var(--color-gold-light);
@@ -95,7 +128,7 @@
 
 @utility btn-ink {
   background: var(--color-ink);
-  color: #fff;
+  color: var(--color-card);
 
   &:hover:not(:disabled) {
     background: var(--color-ink-soft);
@@ -104,7 +137,7 @@
 
 @utility btn-outline {
   border: 1px solid var(--color-line);
-  background: #fff;
+  background: var(--color-card);
   color: var(--color-ink);
 
   &:hover:not(:disabled) {
@@ -116,9 +149,9 @@
   width: 100%;
   min-height: 2.75rem;
   padding: 0.5rem 0.875rem;
-  border: 1px solid #a39b8e;
-  border-radius: 0.5rem;
-  background: #fff;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 0.625rem;
+  background: var(--color-card);
   color: var(--color-ink);
 
   &:focus {
@@ -133,8 +166,8 @@
 
 @utility panel {
   border: 1px solid var(--color-line);
-  border-radius: 0.75rem;
-  background: #fff;
+  border-radius: 0.875rem;
+  background: var(--color-card);
 }
 
 .loader {
@@ -190,6 +223,11 @@ progress::-moz-progress-bar {
   border: 1px solid var(--color-line);
   border-radius: 50%;
   padding: 0.8rem;
+  top: 34% !important;
+}
+
+.swiper-button-disabled {
+  display: none !important;
 }
 
 @media (max-width: 768px) {
@@ -200,11 +238,99 @@ progress::-moz-progress-bar {
   }
 }
 
-/* Dots go below the picture, which has its own text and button. */
 .heroSlider {
-  --swiper-pagination-bullet-inactive-color: #fff;
-  --swiper-pagination-bottom: 0;
-  padding-bottom: 2.25rem !important;
+  --swiper-theme-color: currentColor;
+  --swiper-pagination-bullet-inactive-color: currentColor;
+  --swiper-pagination-bullet-inactive-opacity: 0.35;
+  --swiper-pagination-bottom: 1.25rem;
+  height: 100%;
+}
+
+/* A panel that slides in from the right (the basket, filters) or the left (the menu). */
+.drawer {
+  --away: 100%;
+  margin: 0 0 0 auto;
+  width: min(26rem, 100%);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  background: #fff;
+  color: var(--color-ink);
+  transform: translateX(var(--away));
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), overlay 320ms allow-discrete, display 320ms allow-discrete;
+}
+
+.drawer-left {
+  --away: -100%;
+  margin: 0 auto 0 0;
+  width: min(23rem, 88%);
+}
+
+.drawer[open] {
+  transform: none;
+}
+
+.drawer::backdrop {
+  background: rgb(10 11 13 / 0);
+  transition: background-color 320ms, overlay 320ms allow-discrete, display 320ms allow-discrete;
+}
+
+.drawer[open]::backdrop {
+  background: rgb(10 11 13 / 0.6);
+}
+
+@starting-style {
+  .drawer[open] {
+    transform: translateX(var(--away));
+  }
+
+  .drawer[open]::backdrop {
+    background: rgb(10 11 13 / 0);
+  }
+}
+
+/* The rows of the menu follow the panel one after another. */
+.drawer[open] .drawer-item {
+  animation: drawer-item 340ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(90ms + min(var(--i), 9) * 35ms);
+}
+
+@keyframes drawer-item {
+  from {
+    opacity: 0;
+    transform: translateX(-1.25rem);
+  }
+}
+
+@layer components {
+  .burger {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 5px;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding-inline: 0.625rem;
+    border-radius: 0.625rem;
+  }
+
+  .burger span {
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: width 200ms, background-color 200ms;
+  }
+
+  .burger span:nth-child(2) {
+    width: 1rem;
+  }
+
+  .burger:hover span,
+  .burger.is-open span {
+    width: 1.5rem;
+    background: var(--color-gold);
+  }
 }
 
 /* Room for the dots below the product slider. */
@@ -218,7 +344,39 @@ progress::-moz-progress-bar {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* An on/off switch, for checkboxes. */
+.switch {
+  appearance: none;
+  flex: none;
+  width: 2.5rem;
+  height: 1.5rem;
+  border-radius: 1rem;
+  background: var(--color-line-strong);
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.switch::after {
+  content: "";
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.1875rem;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 150ms;
+}
+
+.switch:checked {
+  background: var(--color-gold);
+}
+
+.switch:checked::after {
+  transform: translateX(1rem);
 }

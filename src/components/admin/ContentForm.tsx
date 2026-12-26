@@ -1,11 +1,12 @@
 "use client"
 import { useRouter } from 'next/navigation'
 import React, { useId, useState } from 'react'
+import { FiArrowUp, FiPlus, FiTrash2 } from 'react-icons/fi'
 import { toast } from 'react-toastify'
-import { SOCIAL_NETWORKS, type SiteContent } from '@/lib/content'
+import { SOCIAL_NETWORKS, type BannerTheme, type Service, type SiteContent } from '@/lib/content'
 import ImageField from './ImageField'
 import { adminRequest, errorMessage } from './request'
-import { inputClass, primaryButton, secondaryButton } from './ui'
+import { Card, inputClass, primaryButton, rowAction, secondaryButton } from './ui'
 
 function Text({ label, value, onChange, rows, hint, required }: {
     label: string
@@ -19,30 +20,51 @@ function Text({ label, value, onChange, rows, hint, required }: {
     const props = { id, value, required, className: inputClass }
     return (
         <div>
-            <label htmlFor={id} className="block font-medium mb-1">{label}</label>
+            <label htmlFor={id} className="block text-sm font-semibold mb-1.5">{label}</label>
             {rows
                 ? <textarea {...props} rows={rows} onChange={(e) => onChange(e.target.value)} />
                 : <input {...props} type="text" onChange={(e) => onChange(e.target.value)} />}
-            {hint && <p className="text-sm text-muted mt-1">{hint}</p>}
+            {hint && <p className="text-xs text-muted mt-1.5">{hint}</p>}
         </div>
     )
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Record<T, string>; onChange: (value: T) => void }) {
+    const id = useId()
     return (
-        <details className="panel p-5">
-            <summary className="text-lg font-semibold">{title}</summary>
-            <div className="flex flex-col gap-5 mt-5">{children}</div>
-        </details>
+        <div>
+            <label htmlFor={id} className="block text-sm font-semibold mb-1.5">{label}</label>
+            <select id={id} value={value} onChange={(e) => onChange(e.target.value as T)} className={inputClass}>
+                {(Object.entries(options) as [T, string][]).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+            </select>
+        </div>
     )
 }
 
+const THEMES: Record<BannerTheme, string> = { dark: 'Koyu', gold: 'Altın', light: 'Açık gri' }
+const ICONS: Record<Service['icon'], string> = {
+    truck: 'Kargo aracı', lock: 'Kilit', return: 'İade', support: 'Kulaklık', shield: 'Kalkan', card: 'Kart', gift: 'Hediye',
+}
+
+const SECTIONS = {
+    home: ['Ana banner', 'Ana sayfanın en üstündeki büyük, dönen banner. Başlık boşsa görsel tüm alanı kaplar.'],
+    banners: ['Yan bannerlar', 'Ana bannerın yanındaki iki küçük kutu.'],
+    services: ['Hizmet şeridi', 'Bannerların altında ve ürün sayfalarında görünür. En fazla 4 kayıt.'],
+    cta: ['Alt banner', 'Ana sayfada ve Hakkımızda sayfasında görünür. Gizlemek için başlığı boş bırakın.'],
+    announcement: ['Duyuru', 'Sayfanın en üstündeki satır. Gizlemek için boş bırakın.'],
+    about: ['Hakkımızda', 'Hakkımızda sayfasının bölümleri.'],
+    faq: ['Sık sorulanlar', 'Ana sayfanın altındaki soru ve cevaplar.'],
+    footer: ['Alt bilgi', 'Sayfanın en altı, sosyal medya adresleri ve iletişim sayfasındaki harita.'],
+    legal: ['Yasal sayfalar', 'Boş bırakılan sayfa ve linki gizlenir.'],
+} as const
+
 /** Edits a list whose entries can be added, removed and moved up. */
-function ListEditor<T extends object>({ items, onChange, empty, addLabel, children }: {
+function ListEditor<T extends object>({ items, onChange, empty, addLabel, max = Infinity, children }: {
     items: T[]
     onChange: (items: T[]) => void
-    empty: T
+    empty: NoInfer<T>
     addLabel: string
+    max?: number
     children: (item: T, change: (values: Partial<T>) => void) => React.ReactNode
 }) {
     const moveUp = (index: number) => {
@@ -54,18 +76,18 @@ function ListEditor<T extends object>({ items, onChange, empty, addLabel, childr
     return (
         <>
             {items.map((item, index) => (
-                <div key={index} className="border border-line rounded-lg p-4 flex flex-col gap-4">
-                    <div className="flex justify-between text-sm">
-                        <span className="text-muted">{index + 1}</span>
-                        <span className="flex gap-4">
-                            {index > 0 && <button type="button" onClick={() => moveUp(index)} className="text-brand font-medium cursor-pointer">Yukarı taşı</button>}
-                            <button type="button" onClick={() => onChange(items.filter((_, i) => i !== index))} className="text-red-700 cursor-pointer">Kaldır</button>
+                <div key={index} className="border border-line rounded-xl p-4 md:p-5 flex flex-col gap-4 bg-surface/30">
+                    <div className="flex items-center justify-between text-sm -mt-1">
+                        <span className="font-semibold text-muted">{index + 1}.</span>
+                        <span className="flex -mr-2">
+                            {index > 0 && <button type="button" onClick={() => moveUp(index)} className={rowAction}><FiArrowUp aria-hidden /> Yukarı taşı</button>}
+                            <button type="button" onClick={() => onChange(items.filter((_, i) => i !== index))} className={`${rowAction} hover:!text-bad`}><FiTrash2 aria-hidden /> Kaldır</button>
                         </span>
                     </div>
                     {children(item, (values) => onChange(items.map((other, i) => (i === index ? { ...other, ...values } : other))))}
                 </div>
             ))}
-            <button type="button" onClick={() => onChange([...items, empty])} className={`${secondaryButton} self-start`}>{addLabel}</button>
+            {items.length < max && <button type="button" onClick={() => onChange([...items, empty])} className={`${secondaryButton} self-start`}><FiPlus aria-hidden /> {addLabel}</button>}
         </>
     )
 }
@@ -90,6 +112,7 @@ export default function ContentForm({ content }: { content: SiteContent }) {
     const router = useRouter()
     const [state, setState] = useState(() => toState(content))
     const [saving, setSaving] = useState(false)
+    const [active, setActive] = useState<keyof typeof SECTIONS>('home')
     const set = (values: Partial<typeof state>) => setState((current) => ({ ...current, ...values }))
     const setFooter = (values: Partial<SiteContent['footer']>) => set({ footer: { ...state.footer, ...values } })
 
@@ -111,84 +134,160 @@ export default function ContentForm({ content }: { content: SiteContent }) {
         }
     }
 
-    // noValidate: the browser cannot point at an invalid field inside a closed section; the server's message names it.
+    const setCta = (values: Partial<SiteContent['cta']>) => set({ cta: { ...state.cta, ...values } })
+    const [title, description] = SECTIONS[active]
+
+    // noValidate: the browser cannot point at an invalid field of a hidden section; the server's message names it.
     return (
-        <form onSubmit={save} noValidate className="flex flex-col gap-5 max-w-3xl">
-            <Section title="Duyuru ve giriş alanı">
-                <Text label="Duyuru" value={state.announcement} onChange={(announcement) => set({ announcement })} hint="Sayfanın en üstündeki satır. Gizlemek için boş bırakın." />
-                <Text label="Giriş başlığı" value={state.hero.title} onChange={(title) => set({ hero: { ...state.hero, title } })} required />
-                <Text label="Giriş metni" rows={2} value={state.hero.text} onChange={(text) => set({ hero: { ...state.hero, text } })} required />
-                <Text label="Buton yazısı" value={state.hero.buttonText} onChange={(buttonText) => set({ hero: { ...state.hero, buttonText } })} hint="Butonu gizlemek için boş bırakın." />
-                <Text label="Buton linki" value={state.hero.buttonLink} onChange={(buttonLink) => set({ hero: { ...state.hero, buttonLink } })} required />
-            </Section>
-
-            <Section title="Ana sayfa slider">
-                <ListEditor items={state.heroSlides} onChange={(heroSlides) => set({ heroSlides })} empty={{ image: '', link: '/products' }} addLabel="Slayt ekle">
-                    {(slide, change) => (
-                        <>
-                            <ImageField label="Görsel" max={1} value={slide.image ? [slide.image] : []} onChange={([image = '']) => change({ image })} />
-                            <Text label="Link" value={slide.link} onChange={(link) => change({ link })} hint="Örneğin /products veya https://..." required />
-                        </>
-                    )}
-                </ListEditor>
-            </Section>
-
-            <Section title="Hakkımızda sayfası">
-                <ListEditor items={state.about} onChange={(about) => set({ about })} empty={{ title: '', text: '', image: '' }} addLabel="Bölüm ekle">
-                    {(section, change) => (
-                        <>
-                            <Text label="Başlık (isteğe bağlı)" value={section.title} onChange={(title) => change({ title })} />
-                            <Text label="Metin" rows={8} value={section.text} onChange={(text) => change({ text })} hint="Kalın yazı için **metin** yazın." required />
-                            <ImageField label="Görsel (isteğe bağlı)" max={1} value={section.image ? [section.image] : []} onChange={([image = '']) => change({ image })} />
-                        </>
-                    )}
-                </ListEditor>
-            </Section>
-
-            <Section title="Sıkça sorulan sorular">
-                <ListEditor items={state.faq} onChange={(faq) => set({ faq })} empty={{ question: '', answer: '' }} addLabel="Soru ekle">
-                    {(item, change) => (
-                        <>
-                            <Text label="Soru" value={item.question} onChange={(question) => change({ question })} required />
-                            <Text label="Cevap" rows={3} value={item.answer} onChange={(answer) => change({ answer })} required />
-                        </>
-                    )}
-                </ListEditor>
-            </Section>
-
-            <Section title="Alt bilgi (footer)">
-                <Text label="Açıklama" value={state.footer.description} onChange={(description) => setFooter({ description })} required />
-                {SOCIAL_NETWORKS.map((network) => (
-                    <Text
-                        key={network}
-                        label={`${network === 'x' ? 'X' : network.charAt(0).toUpperCase() + network.slice(1)} adresi`}
-                        value={state.footer.socials[network]}
-                        onChange={(value) => setFooter({ socials: { ...state.footer.socials, [network]: value.trim() } })}
-                        hint="İkonu gizlemek için boş bırakın."
-                    />
+        <form onSubmit={save} noValidate className="grid lg:grid-cols-[14rem_minmax(0,1fr)] gap-5 items-start">
+            <nav aria-label="Bölümler" className="panel p-2 flex lg:flex-col gap-0.5 overflow-x-auto lg:sticky lg:top-22">
+                {(Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]).map((key) => (
+                    <button
+                        key={key}
+                        type="button"
+                        onClick={() => setActive(key)}
+                        aria-current={active === key || undefined}
+                        className={`px-3 min-h-10 rounded-lg text-left text-sm whitespace-nowrap ${active === key ? 'bg-gold/15 font-semibold' : 'text-ink-soft hover:bg-surface'}`}
+                    >
+                        {SECTIONS[key][0]}
+                    </button>
                 ))}
-                <Text
-                    label="Google Haritalar yerleştirme adresi"
-                    value={state.footer.mapUrl}
-                    onChange={(value) => setFooter({ mapUrl: value.trim() })}
-                    hint="Google Haritalar: Paylaş, Harita yerleştir, src içindeki adresi kopyalayın. Haritayı gizlemek için boş bırakın."
-                />
-                <ListEditor items={state.columns} onChange={(columns) => set({ columns })} empty={{ title: '', links: '' }} addLabel="Link sütunu ekle">
-                    {(column, change) => (
-                        <>
-                            <Text label="Sütun başlığı" value={column.title} onChange={(title) => change({ title })} required />
-                            <Text label="Linkler" rows={5} value={column.links} onChange={(links) => change({ links })} hint='Her satıra bir tane, örneğin "Hakkımızda: /about-us".' />
-                        </>
-                    )}
-                </ListEditor>
-            </Section>
-
-            <Section title="Yasal sayfalar">
-                <Text label="Gizlilik Politikası" rows={12} value={state.privacy} onChange={(privacy) => set({ privacy })} hint="Sayfayı ve alt bilgideki linkini gizlemek için boş bırakın. Kalın yazı için **metin** yazın." />
-                <Text label="Kullanım Koşulları" rows={12} value={state.terms} onChange={(terms) => set({ terms })} hint="Sayfayı ve alt bilgideki linkini gizlemek için boş bırakın." />
-            </Section>
-
-            <button type="submit" disabled={saving} className={`${primaryButton} self-start sticky bottom-4`}>{saving ? 'Kaydediliyor...' : 'Tümünü kaydet'}</button>
+            </nav>
+            <div className="min-w-0 max-w-3xl">
+                <Card title={title} text={description}>
+                    <div className="flex flex-col gap-5">
+                            {active === 'home' && (
+                                <>
+                                <ListEditor items={state.heroSlides} onChange={(heroSlides) => set({ heroSlides })} empty={{ image: '', link: '/products', title: '', text: '', buttonText: '', theme: 'dark' }} addLabel="Slayt ekle">
+                                    {(slide, change) => (
+                                        <>
+                                            <Text label="Başlık" value={slide.title ?? ''} onChange={(title) => change({ title })} />
+                                            <Text label="Metin" rows={2} value={slide.text ?? ''} onChange={(text) => change({ text })} />
+                                            <div className="grid sm:grid-cols-2 gap-4">
+                                                <Text label="Buton yazısı" value={slide.buttonText ?? ''} onChange={(buttonText) => change({ buttonText })} hint="Butonu gizlemek için boş bırakın." />
+                                                <Text label="Link" value={slide.link} onChange={(link) => change({ link })} hint="Örneğin /products veya https://..." required />
+                                            </div>
+                                            <Choice label="Arka plan" value={slide.theme ?? 'dark'} options={THEMES} onChange={(theme) => change({ theme })} />
+                                            <ImageField label="Görsel" max={1} value={slide.image ? [slide.image] : []} onChange={([image = '']) => change({ image })} />
+                                        </>
+                                    )}
+                                </ListEditor>
+                                </>
+                            )}
+                            {active === 'banners' && (
+                                <>
+                                <ListEditor items={state.banners} onChange={(banners) => set({ banners })} empty={{ title: '', text: '', image: '', link: '/products', theme: 'light' }} max={2} addLabel="Banner ekle">
+                                    {(banner, change) => (
+                                        <>
+                                            <Text label="Başlık" value={banner.title} onChange={(title) => change({ title })} required />
+                                            <Text label="Metin" value={banner.text} onChange={(text) => change({ text })} />
+                                            <div className="grid sm:grid-cols-2 gap-4">
+                                                <Text label="Link" value={banner.link} onChange={(link) => change({ link })} required />
+                                                <Choice label="Arka plan" value={banner.theme} options={THEMES} onChange={(theme) => change({ theme })} />
+                                            </div>
+                                            <ImageField label="Görsel" max={1} value={banner.image ? [banner.image] : []} onChange={([image = '']) => change({ image })} />
+                                        </>
+                                    )}
+                                </ListEditor>
+                                </>
+                            )}
+                            {active === 'services' && (
+                                <>
+                                <ListEditor items={state.services} onChange={(services) => set({ services })} empty={{ icon: 'truck', title: '', text: '' }} max={4} addLabel="Hizmet ekle">
+                                    {(service, change) => (
+                                        <>
+                                            <div className="grid sm:grid-cols-2 gap-4">
+                                                <Text label="Başlık" value={service.title} onChange={(title) => change({ title })} required />
+                                                <Choice label="İkon" value={service.icon} options={ICONS} onChange={(icon) => change({ icon })} />
+                                            </div>
+                                            <Text label="Metin" value={service.text} onChange={(text) => change({ text })} />
+                                        </>
+                                    )}
+                                </ListEditor>
+                                </>
+                            )}
+                            {active === 'cta' && (
+                                <>
+                                <Text label="Başlık" value={state.cta.title} onChange={(title) => setCta({ title })} />
+                                <Text label="Metin" rows={2} value={state.cta.text} onChange={(text) => setCta({ text })} />
+                                <div className="grid sm:grid-cols-2 gap-4">
+                                    <Text label="Buton yazısı" value={state.cta.buttonText} onChange={(buttonText) => setCta({ buttonText })} />
+                                    <Text label="Buton linki" value={state.cta.buttonLink} onChange={(buttonLink) => setCta({ buttonLink })} required />
+                                </div>
+                                <ImageField label="Görsel" max={1} value={state.cta.image ? [state.cta.image] : []} onChange={([image = '']) => setCta({ image })} />
+                                </>
+                            )}
+                            {active === 'announcement' && (
+                                <>
+                                <Text label="Duyuru metni" value={state.announcement} onChange={(announcement) => set({ announcement })} />
+                                </>
+                            )}
+                            {active === 'about' && (
+                                <>
+                                <ListEditor items={state.about} onChange={(about) => set({ about })} empty={{ title: '', text: '', image: '' }} addLabel="Bölüm ekle">
+                                    {(section, change) => (
+                                        <>
+                                            <Text label="Başlık (isteğe bağlı)" value={section.title} onChange={(title) => change({ title })} />
+                                            <Text label="Metin" rows={8} value={section.text} onChange={(text) => change({ text })} hint="Kalın yazı için **metin** yazın." required />
+                                            <ImageField label="Görsel (isteğe bağlı)" max={1} value={section.image ? [section.image] : []} onChange={([image = '']) => change({ image })} />
+                                        </>
+                                    )}
+                                </ListEditor>
+                                </>
+                            )}
+                            {active === 'faq' && (
+                                <>
+                                <ListEditor items={state.faq} onChange={(faq) => set({ faq })} empty={{ question: '', answer: '' }} addLabel="Soru ekle">
+                                    {(item, change) => (
+                                        <>
+                                            <Text label="Soru" value={item.question} onChange={(question) => change({ question })} required />
+                                            <Text label="Cevap" rows={3} value={item.answer} onChange={(answer) => change({ answer })} required />
+                                        </>
+                                    )}
+                                </ListEditor>
+                                </>
+                            )}
+                            {active === 'footer' && (
+                                <>
+                                <Text label="Açıklama" value={state.footer.description} onChange={(description) => setFooter({ description })} required />
+                                {SOCIAL_NETWORKS.map((network) => (
+                                    <Text
+                                        key={network}
+                                        label={`${network === 'x' ? 'X' : network.charAt(0).toUpperCase() + network.slice(1)} adresi`}
+                                        value={state.footer.socials[network]}
+                                        onChange={(value) => setFooter({ socials: { ...state.footer.socials, [network]: value.trim() } })}
+                                        hint="İkonu gizlemek için boş bırakın."
+                                    />
+                                ))}
+                                <Text
+                                    label="Google Haritalar yerleştirme adresi"
+                                    value={state.footer.mapUrl}
+                                    onChange={(value) => setFooter({ mapUrl: value.trim() })}
+                                    hint="Google Haritalar: Paylaş, Harita yerleştir, src içindeki adresi kopyalayın. Haritayı gizlemek için boş bırakın."
+                                />
+                                <ListEditor items={state.columns} onChange={(columns) => set({ columns })} empty={{ title: '', links: '' }} addLabel="Link sütunu ekle">
+                                    {(column, change) => (
+                                        <>
+                                            <Text label="Sütun başlığı" value={column.title} onChange={(title) => change({ title })} required />
+                                            <Text label="Linkler" rows={5} value={column.links} onChange={(links) => change({ links })} hint='Her satıra bir tane, örneğin "Hakkımızda: /about-us".' />
+                                        </>
+                                    )}
+                                </ListEditor>
+                                </>
+                            )}
+                            {active === 'legal' && (
+                                <>
+                                <Text label="Gizlilik Politikası" rows={12} value={state.privacy} onChange={(privacy) => set({ privacy })} hint="Sayfayı ve alt bilgideki linkini gizlemek için boş bırakın. Kalın yazı için **metin** yazın." />
+                                <Text label="Kullanım Koşulları" rows={12} value={state.terms} onChange={(terms) => set({ terms })} hint="Sayfayı ve alt bilgideki linkini gizlemek için boş bırakın." />
+                                </>
+                            )}
+                    </div>
+                </Card>
+                <div className="sticky bottom-0 z-10 flex items-center gap-4 py-4 bg-[#151618]/90 backdrop-blur">
+                    <button type="submit" disabled={saving} className={primaryButton}>{saving ? 'Kaydediliyor...' : 'Tümünü kaydet'}</button>
+                    <span className="text-xs text-muted">Tüm bölümleri kaydeder.</span>
+                </div>
+            </div>
         </form>
     )
 }

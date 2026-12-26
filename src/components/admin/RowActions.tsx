@@ -2,10 +2,10 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useRef, useState } from 'react'
-import { FiEdit2, FiTrash2 } from 'react-icons/fi'
+import { FiEdit2, FiExternalLink, FiTrash2 } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 import { adminRequest, errorMessage } from './request'
-import { rowAction, secondaryButton } from './ui'
+import { iconAction, rowAction, secondaryButton } from './ui'
 
 function useAction() {
     const router = useRouter()
@@ -28,7 +28,11 @@ function useAction() {
 }
 
 export const EditLink = ({ href, name }: { href: string; name: string }) => (
-    <Link href={href} aria-label={`${name}: düzenle`} className={rowAction}><FiEdit2 aria-hidden /> Düzenle</Link>
+    <Link href={href} title="Düzenle" aria-label={`${name}: düzenle`} className={iconAction}><FiEdit2 aria-hidden /></Link>
+)
+
+export const ViewLink = ({ href, name }: { href: string; name: string }) => (
+    <Link href={href} target="_blank" title="Sitede gör" aria-label={`${name}: sitede gör`} className={iconAction}><FiExternalLink aria-hidden /></Link>
 )
 
 export function DeleteButton({ path, name }: { path: string; name: string }) {
@@ -37,10 +41,10 @@ export function DeleteButton({ path, name }: { path: string; name: string }) {
 
     return (
         <>
-            <button disabled={busy} onClick={() => dialog.current?.showModal()} aria-label={`${name}: sil`} className={`${rowAction} text-red-700`}>
-                <FiTrash2 aria-hidden /> Sil
+            <button disabled={busy} onClick={() => dialog.current?.showModal()} title="Sil" aria-label={`${name}: sil`} className={`${iconAction} hover:!text-bad`}>
+                <FiTrash2 aria-hidden />
             </button>
-            <dialog ref={dialog} aria-label="Silme onayı" className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl p-6 text-left text-ink backdrop:bg-black/50">
+            <dialog ref={dialog} aria-label="Silme onayı" className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-6 text-left text-ink bg-card border border-line backdrop:bg-black/70">
                 <h2 className="text-xl font-semibold">Kalıcı olarak silinsin mi?</h2>
                 <p className="text-muted mt-2 break-words whitespace-normal"><b className="text-ink">{name}</b> silinecek. Bu işlem geri alınamaz.</p>
                 <div className="flex justify-end gap-3 mt-6">
@@ -50,7 +54,7 @@ export function DeleteButton({ path, name }: { path: string; name: string }) {
                             dialog.current?.close()
                             run(path, 'DELETE', undefined, 'Silindi')
                         }}
-                        className="btn !px-5 bg-red-700 text-white hover:bg-red-800"
+                        className="btn !px-4 !min-h-10 bg-red-700 text-white hover:bg-red-600"
                     >
                         Sil
                     </button>
@@ -77,7 +81,7 @@ export function SelectField({ path, field, value, options, label, disabled }: {
             aria-label={label}
             disabled={busy || disabled}
             onChange={(e) => run(path, 'PUT', { [field]: e.target.value }, 'Kaydedildi')}
-            className="field !w-auto !min-h-10 !py-1"
+            className="field !w-auto !min-h-9 !py-1 text-sm"
         >
             {!options.some(([option]) => option === value) && <option value={value} disabled>{value}</option>}
             {options.map(([option, name]) => <option key={option} value={option}>{name}</option>)}

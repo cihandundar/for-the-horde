@@ -17,6 +17,8 @@ interface CartState {
     selectedShippingId: string | null;
     couponCode: string | null;
     settings: StoreSettings;
+    /** The panel that slides in after adding a product. */
+    drawerOpen: boolean;
 }
 
 const initialState: CartState = {
@@ -25,6 +27,7 @@ const initialState: CartState = {
     selectedShippingId: null,
     couponCode: null,
     settings: DEFAULT_SETTINGS,
+    drawerOpen: false,
 };
 
 const cartSlice = createSlice({
@@ -44,25 +47,20 @@ const cartSlice = createSlice({
             const existingItem = state.items.find((item) => item.id === action.payload.id);
             if (existingItem) {
                 existingItem.quantity += action.payload.quantity;
-                toast.info(`${action.payload.name} adedi artırıldı`, {
-                    position: "top-right",
-                    autoClose: 2000,
-                });
             } else {
                 state.items.push(action.payload);
-                toast.success(`${action.payload.name} sepete eklendi`, {
-                    position: "top-right",
-                    autoClose: 2000,
-                });
             }
+            state.drawerOpen = true;
+        },
+        closeDrawer: (state) => {
+            state.drawerOpen = false;
         },
         removeFromCart: (state, action: PayloadAction<string>) => {
             const removedItem = state.items.find((item) => item.id === action.payload);
             state.items = state.items.filter((item) => item.id !== action.payload);
             if (removedItem) {
                 toast.error(`${removedItem.name} sepetten çıkarıldı`, {
-                    position: "top-right",
-                    autoClose: 2000,
+                        autoClose: 2000,
                 });
             }
         },
@@ -71,7 +69,6 @@ const cartSlice = createSlice({
             state.discount = 0;
             state.couponCode = null;
             toast.error("Sepet boşaltıldı", {
-                position: "top-right",
                 autoClose: 2000,
             });
             if (typeof window !== "undefined") {
@@ -106,13 +103,11 @@ const cartSlice = createSlice({
                 state.discount = percent;
                 state.couponCode = code;
                 toast.success(`${code} kuponu uygulandı: %${percent} indirim`, {
-                    position: "top-right",
-                    autoClose: 2500,
+                        autoClose: 2500,
                 });
             } else {
                 toast.warn("Geçersiz kupon kodu", {
-                    position: "top-right",
-                    autoClose: 2500,
+                        autoClose: 2500,
                 });
                 state.discount = 0;
                 state.couponCode = null;
@@ -125,6 +120,7 @@ export const {
     hydrateCart,
     setSettings,
     addToCart,
+    closeDrawer,
     removeFromCart,
     clearCart,
     increaseQuantity,

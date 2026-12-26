@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextRequest } from "next/server";
 import type { Prisma } from "@/generated/prisma";
 import { AdminError, adminRoute, imageUrl, link, readBody, text, type Body } from "@/lib/admin";
-import { SOCIAL_NETWORKS, type SiteContent } from "@/lib/content";
+import { BANNER_THEMES, SERVICE_ICONS, SOCIAL_NETWORKS, type SiteContent } from "@/lib/content";
 import prismadb from "@/lib/prismadb";
 import { CONTENT_ID } from "@/lib/site-content";
 
@@ -20,6 +20,9 @@ function object(value: unknown, label: string): Body {
 
 const optional = <T>(value: unknown, parse: () => T): T | "" => (value === "" || value === undefined ? "" : parse());
 
+/** Falls back to the first option, for entries saved before the option existed. */
+const oneOf = <T extends string>(options: readonly T[], value: unknown): T => options.find((option) => option === value) ?? options[0];
+
 function parseContent(body: Body): SiteContent {
     const footer = object(body.footer, "footer");
     const socials = object(footer.socials, "sosyal medya");
@@ -28,20 +31,37 @@ function parseContent(body: Body): SiteContent {
         throw new AdminError("Harita adresi şununla başlamalı: https://www.google.com/maps/embed");
     }
 
-    const hero = object(body.hero, "hero");
+    const cta = object(body.cta, "alt banner");
 
     return {
         announcement: optional(body.announcement, () => text(body, "announcement", "Duyuru", 200)),
-        hero: {
-            title: text(hero, "title", "Giriş başlığı", 100),
-            text: text(hero, "text", "Giriş metni", 300),
-            buttonText: optional(hero.buttonText, () => text(hero, "buttonText", "Buton yazısı", 40)),
-            buttonLink: link(hero.buttonLink, "Buton linki"),
-        },
-        heroSlides: list(body.heroSlides, "Slider", 20).map((slide) => ({
-            image: imageUrl(slide.image, "Slayt görseli"),
-            link: link(slide.link, "Slayt linki"),
+        heroSlides: list(body.heroSlides, "Ana banner", 20).map((slide) => ({
+            image: imageUrl(slide.image, "Ana banner görseli"),
+            link: link(slide.link, "Ana banner linki"),
+            title: optional(slide.title, () => text(slide, "title", "Ana banner başlığı", 100)),
+            text: optional(slide.text, () => text(slide, "text", "Ana banner metni", 300)),
+            buttonText: optional(slide.buttonText, () => text(slide, "buttonText", "Ana banner buton yazısı", 40)),
+            theme: oneOf(BANNER_THEMES, slide.theme),
         })),
+        banners: list(body.banners, "Yan banner", 2).map((banner) => ({
+            title: text(banner, "title", "Yan banner başlığı", 60),
+            text: optional(banner.text, () => text(banner, "text", "Yan banner metni", 120)),
+            image: imageUrl(banner.image, "Yan banner görseli"),
+            link: link(banner.link, "Yan banner linki"),
+            theme: oneOf(BANNER_THEMES, banner.theme),
+        })),
+        services: list(body.services, "Hizmetler", 4).map((service) => ({
+            icon: oneOf(SERVICE_ICONS, service.icon),
+            title: text(service, "title", "Hizmet başlığı", 40),
+            text: optional(service.text, () => text(service, "text", "Hizmet metni", 80)),
+        })),
+        cta: {
+            title: optional(cta.title, () => text(cta, "title", "Alt banner başlığı", 100)),
+            text: optional(cta.text, () => text(cta, "text", "Alt banner metni", 300)),
+            buttonText: optional(cta.buttonText, () => text(cta, "buttonText", "Alt banner buton yazısı", 40)),
+            buttonLink: link(cta.buttonLink, "Alt banner linki"),
+            image: optional(cta.image, () => imageUrl(cta.image, "Alt banner görseli")),
+        },
         about: list(body.about, "Hakkımızda bölümleri", 20).map((section) => ({
             title: optional(section.title, () => text(section, "title", "Hakkımızda başlığı")),
             text: text(section, "text", "Hakkımızda metni", 10_000),

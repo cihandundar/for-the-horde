@@ -16,7 +16,7 @@ export default async function EditBrandsPage({ params }: { params: Promise<{ id:
 
     return (
         <>
-            <PageHeader title="Markayı düzenle" backHref="/admin/brands" />
+            <PageHeader title="Markayı düzenle" back={{ href: '/admin/brands', label: 'Markalar' }} />
             <ResourceForm resource="brands" id={id} fields={brandFields} initial={{ ...record }} />
         </>
     )

@@ -1,6 +1,30 @@
+export const BANNER_THEMES = ["dark", "gold", "light"] as const;
+export type BannerTheme = (typeof BANNER_THEMES)[number];
+
+/** A slide of the main banner. Without a title the picture fills the slide. */
 export interface HeroSlide {
     image: string;
     link: string;
+    title: string;
+    text: string;
+    buttonText: string;
+    theme: BannerTheme;
+}
+
+export interface Banner {
+    title: string;
+    text: string;
+    image: string;
+    link: string;
+    theme: BannerTheme;
+}
+
+export const SERVICE_ICONS = ["truck", "lock", "return", "support", "shield", "card", "gift"] as const;
+
+export interface Service {
+    icon: (typeof SERVICE_ICONS)[number];
+    title: string;
+    text: string;
 }
 
 export interface AboutSection {
@@ -26,8 +50,12 @@ export interface FooterContent {
 export interface SiteContent {
     /** The line above the header. Empty hides it. */
     announcement: string;
-    hero: { title: string; text: string; buttonText: string; buttonLink: string };
     heroSlides: HeroSlide[];
+    /** Small tiles next to the main banner. */
+    banners: Banner[];
+    services: Service[];
+    /** The wide banner near the end of the home page. An empty title hides it. */
+    cta: { title: string; text: string; buttonText: string; buttonLink: string; image: string };
     about: AboutSection[];
     faq: FaqItem[];
     footer: FooterContent;
@@ -38,18 +66,69 @@ export interface SiteContent {
 /** Shown until the content is saved for the first time in the admin panel. */
 export const DEFAULT_CONTENT: SiteContent = {
     "announcement": "Mobil hayatınızı yenileyin: en yeni akıllı telefonlar cazip fiyatlarla burada!",
-    "hero": {
-        "title": "Yeni telefonunuz burada",
-        "text": "Güvendiğiniz markalardan akıllı telefon, tablet ve aksesuarlar.",
-        "buttonText": "Ürünleri keşfedin",
-        "buttonLink": "/products"
-    },
     "heroSlides": [
         {
-            "image": "/images/cta-image.png",
-            "link": "/products"
+            "image": "/images/phones-lineup.webp",
+            "link": "/products",
+            "title": "Yeni telefonunuz burada",
+            "text": "Güvendiğiniz markalardan akıllı telefon, tablet ve aksesuarlar.",
+            "buttonText": "Alışverişe başlayın",
+            "theme": "dark"
+        },
+        {
+            "image": "/images/devices-pair.webp",
+            "link": "/products?sort=price-asc",
+            "title": "Bütçenize uygun modeli bulun",
+            "text": "Ürünleri marka, kategori ve fiyata göre filtreleyin.",
+            "buttonText": "Fiyatlara bakın",
+            "theme": "gold"
         }
     ],
+    "banners": [
+        {
+            "title": "Kulaklık ve saat",
+            "text": "Telefonunuzu tamamlayan aksesuarlar",
+            "image": "/images/audio-watch.webp",
+            "link": "/products",
+            "theme": "dark"
+        },
+        {
+            "title": "Bilgisayar ve tablet",
+            "text": "İş, okul ve eğlence için",
+            "image": "/images/laptop-tablet.webp",
+            "link": "/products",
+            "theme": "light"
+        }
+    ],
+    "services": [
+        {
+            "icon": "truck",
+            "title": "Hızlı kargo",
+            "text": "3-7 iş gününde teslimat"
+        },
+        {
+            "icon": "lock",
+            "title": "Güvenli ödeme",
+            "text": "Stripe altyapısıyla"
+        },
+        {
+            "icon": "return",
+            "title": "14 gün iade",
+            "text": "Kullanılmamış ürünlerde"
+        },
+        {
+            "icon": "support",
+            "title": "Destek",
+            "text": "Bize yazın, yanıtlayalım"
+        }
+    ],
+    "cta": {
+        "title": "Masanız da cebiniz de yenilensin",
+        "text": "Telefon, bilgisayar ve aksesuarları tek siparişte alın.",
+        "buttonText": "Tüm ürünleri gör",
+        "buttonLink": "/products",
+        "image": "/images/phone-laptop.webp"
+    },
     "about": [
         {
             "title": "",

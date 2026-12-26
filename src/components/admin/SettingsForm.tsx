@@ -42,20 +42,20 @@ export default function SettingsForm({ settings }: { settings: StoreSettings }) 
     }
 
     const removeButton = (onClick: () => void, label: string) => (
-        <button type="button" onClick={onClick} aria-label={label} className="shrink-0 grid place-items-center w-11 h-11 rounded-lg text-lg text-red-700 hover:bg-surface"><FiTrash2 aria-hidden /></button>
+        <button type="button" onClick={onClick} aria-label={label} className="shrink-0 grid place-items-center w-11 h-11 rounded-lg text-lg text-muted hover:text-bad hover:bg-surface"><FiTrash2 aria-hidden /></button>
     )
 
     return (
-        <form onSubmit={submit} className="flex flex-col gap-6 max-w-3xl">
+        <form onSubmit={submit} className="flex flex-col gap-5 !max-w-3xl">
             <div className="panel p-5 md:p-6">
-                <label htmlFor="tax" className="block text-lg font-semibold mb-3">Vergi oranı (%)</label>
+                <label htmlFor="tax" className="block font-semibold mb-3">Vergi oranı (%)</label>
                 <input id="tax" type="number" min={0} max={100} step="0.01" required value={taxPercent}
                     onChange={(e) => setState({ ...state, taxPercent: e.target.value })} className={inputClass} />
             </div>
 
             <fieldset className="panel p-5 md:p-6 flex flex-col gap-3">
                 <legend className="sr-only">Kargo yöntemleri</legend>
-                <h2 aria-hidden className="text-lg font-semibold">Kargo yöntemleri <span className="font-normal text-muted text-base">ad ve ücret (USD)</span></h2>
+                <h2 aria-hidden className="font-semibold">Kargo yöntemleri <span className="font-normal text-muted text-sm">ad ve ücret (USD)</span></h2>
                 {shipping.map((option, index) => (
                     <div key={option.id} className="flex gap-3 items-center">
                         <input aria-label="Kargo yöntemi adı" required value={option.name} className={inputClass}
@@ -73,7 +73,7 @@ export default function SettingsForm({ settings }: { settings: StoreSettings }) 
 
             <fieldset className="panel p-5 md:p-6 flex flex-col gap-3">
                 <legend className="sr-only">Kuponlar</legend>
-                <h2 aria-hidden className="text-lg font-semibold">Kuponlar <span className="font-normal text-muted text-base">kod ve indirim (%)</span></h2>
+                <h2 aria-hidden className="font-semibold">Kuponlar <span className="font-normal text-muted text-sm">kod ve indirim (%)</span></h2>
                 <p className="text-sm text-muted">Sepetteki indirim çarkının dilimleri. Kupon yoksa çark gizlenir.</p>
                 {coupons.map((coupon, index) => (
                     <div key={index} className="flex gap-3 items-center">

@@ -17,15 +17,15 @@ export default function Brands(): React.ReactElement | null {
     if (brands.length === 0) return null
 
     return (
-        <section className="section bg-surface">
+        <section className="section !py-6">
             <div className="shell">
                 <SectionHeader title="Markalar" />
-                <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
                     {brands.map((brand) => (
                         <li key={brand.name}>
-                            <Link href={`/products?${new URLSearchParams({ q: brand.name })}`} className="panel h-full p-6 flex flex-col items-center gap-3 hover:border-ink">
-                                <img src={brand.logoUrl} alt="" loading="lazy" className="h-12 w-24 object-contain" />
-                                <span className="font-semibold">{brand.name}</span>
+                            <Link href={`/products?${new URLSearchParams({ brand: brand.name })}`} className="panel h-full p-4 flex items-center justify-center gap-3 hover:border-ink">
+                                <img src={brand.logoUrl} alt="" loading="lazy" className="h-8 w-12 object-contain" />
+                                <span className="font-bold">{brand.name}</span>
                             </Link>
                         </li>
                     ))}

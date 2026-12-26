@@ -3,16 +3,14 @@
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { FiTrash2, FiUser } from "react-icons/fi";
-import { useSelector, useDispatch } from "react-redux";
-import { RootState, AppDispatch } from "@/redux/store";
+import { FiUser } from "react-icons/fi";
 
 import Input from "@/components/input/Input";
+import FavoriteList from "@/components/favorite/FavoriteList";
+import LogoutButton from "@/components/logout/LogoutButton";
 import Notice from "@/components/layout/Notice";
 import ProductImage from "@/components/product/ProductImage";
 import ProfileImageUpload from "@/components/profile/ProfileImageUpload";
-import { FavoriteProduct, removeFromFavorites } from "@/redux/features/favoriteSlice";
-import { addToCart } from "@/redux/features/cardSlice";
 import { formatPrice } from "@/lib/format";
 import { orderStatusClass, orderStatusLabel } from "@/lib/order-status";
 import { toast } from "react-toastify";
@@ -116,52 +114,6 @@ const OrderHistory = () => {
                         </li>
                     );
                 })}
-            </ul>
-        </Panel>
-    );
-};
-
-const FavoriteProducts = () => {
-    const favorites = useSelector((state: RootState) => state.favorites.favorites);
-    const dispatch = useDispatch<AppDispatch>();
-
-    const handleRemoveFromFavorites = (productId: string) => {
-        dispatch(removeFromFavorites(productId));
-    };
-
-    const handleAddToCart = (product: FavoriteProduct) => {
-        dispatch(addToCart({ id: product.id, name: product.name, price: product.price, image: product.image, quantity: 1 }));
-    };
-
-
-    if (favorites.length === 0) {
-        return <Panel title="Favorilerim"><p className="text-muted">Henüz favoriniz yok. Bir ürünün kalbine dokunun, burada saklansın.</p></Panel>;
-    }
-
-    return (
-        <Panel title={`Favorilerim (${favorites.length})`}>
-            <ul className="grid sm:grid-cols-2 gap-4">
-                {favorites.map((product) => (
-                    <li key={product.id} className="flex gap-4 border border-line rounded-xl p-3">
-                        <Link href={`/products/${product.id}`} className="shrink-0">
-                            <ProductImage src={product.image} alt="" className="w-24 h-24 rounded-lg" />
-                        </Link>
-                        <div className="flex-1 min-w-0 flex flex-col">
-                            <Link href={`/products/${product.id}`} className="font-semibold line-clamp-2 hover:underline">{product.name}</Link>
-                            <span className="tabular-nums">{formatPrice(product.price)}</span>
-                            <div className="flex gap-2 mt-auto pt-2">
-                                <button onClick={() => handleAddToCart(product)} className="btn btn-ink flex-1 !px-3 text-sm">Sepete ekle</button>
-                                <button
-                                    onClick={() => handleRemoveFromFavorites(product.id)}
-                                    aria-label={`${product.name} ürününü favorilerden çıkar`}
-                                    className="btn btn-outline !px-3"
-                                >
-                                    <FiTrash2 aria-hidden />
-                                </button>
-                            </div>
-                        </div>
-                    </li>
-                ))}
             </ul>
         </Panel>
     );
@@ -316,11 +268,12 @@ export default function ProfilePage() {
                         ? <img src={user.profileImage} alt="" className="w-20 h-20 rounded-full object-cover" />
                         : <span className="w-20 h-20 rounded-full bg-ink text-white grid place-items-center text-3xl"><FiUser aria-hidden /></span>}
                     <div className="flex-1 min-w-56">
-                        <h1 className="heading text-3xl md:text-4xl break-words">
+                        <h1 className="heading text-2xl md:text-3xl break-words">
                             {user.name && user.surname ? `${user.name} ${user.surname}` : 'Profilim'}
                         </h1>
                         <p className="text-muted mt-1 break-all">{user.email}</p>
                     </div>
+                    <LogoutButton />
                 </div>
 
                 <div className="grid lg:grid-cols-[360px_1fr] gap-6 items-start">
@@ -373,7 +326,7 @@ export default function ProfilePage() {
                     </Panel>
                     <div className="flex flex-col gap-6 min-w-0">
                         <OrderHistory />
-                        <FavoriteProducts />
+                        <Panel title="Favorilerim"><FavoriteList /></Panel>
                     </div>
                 </div>
             </section>

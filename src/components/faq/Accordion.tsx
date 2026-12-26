@@ -11,7 +11,7 @@ export default function Accordion({ items }: { items: FaqItem[] }) {
                 <div className="border-t border-line">
                     {items.map((item, index) => (
                         <details key={index} name="faq" className="group border-b border-line">
-                            <summary className="flex items-center justify-between gap-6 py-5 text-lg font-semibold list-none [&::-webkit-details-marker]:hidden">
+                            <summary className="flex items-center justify-between gap-6 py-4 font-bold list-none [&::-webkit-details-marker]:hidden">
                                 {item.question}
                                 <FiPlus aria-hidden className="shrink-0 text-xl text-brand transition-transform group-open:rotate-45" />
                             </summary>

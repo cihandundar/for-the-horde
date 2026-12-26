@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import React from 'react'
 import { DeleteButton, EditLink } from '@/components/admin/RowActions'
-import { PageHeader, Pager, RowEnd, Search, Table, Thumb } from '@/components/admin/ui'
+import { PageHeader, Pager, RowEnd, Search, Table, Thumb, Toolbar } from '@/components/admin/ui'
 import { getAdmin } from '@/lib/admin'
 import { contains, pageCount, readListParams, type SearchParams } from '@/lib/admin-list'
 import prismadb from '@/lib/prismadb'
@@ -22,8 +22,8 @@ export default async function AdminBrandsPage({ searchParams }: { searchParams: 
 
     return (
         <>
-            <PageHeader title="Markalar" newHref="/admin/brands/new" />
-            <div className="mb-5"><Search placeholder="Marka ara" value={q} /></div>
+            <PageHeader title="Markalar" newHref="/admin/brands/new" newLabel="Yeni marka" />
+            <Toolbar><Search placeholder="Marka ara" value={q} /></Toolbar>
             <Table columns={['', 'Marka', 'Ürün sayısı', '']} empty={records.length === 0}>
                 {records.map((record) => (
                     <tr key={record.id}>

@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import React from 'react'
 import { SelectField } from '@/components/admin/RowActions'
-import { PageHeader, Pager, Search, Table } from '@/components/admin/ui'
+import { PageHeader, Pager, Search, Table, Toolbar } from '@/components/admin/ui'
 import { getAdmin } from '@/lib/admin'
 import { contains, formatDate, pageCount, readListParams, type SearchParams } from '@/lib/admin-list'
 import prismadb from '@/lib/prismadb'
@@ -22,7 +22,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
     return (
         <>
             <PageHeader title="Kullanıcılar" text="Yöneticiler panelin tamamına erişir. Kendi rolünüzü değiştiremezsiniz." />
-            <div className="mb-5"><Search placeholder="E-posta veya ad ara" value={q} /></div>
+            <Toolbar><Search placeholder="E-posta veya ad ara" value={q} /></Toolbar>
             <Table columns={['E-posta', 'Ad soyad', 'Sipariş', 'Kayıt tarihi', 'Rol']} empty={records.length === 0}>
                 {records.map((record) => (
                     <tr key={record.id}>

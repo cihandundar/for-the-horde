@@ -16,7 +16,7 @@ export default async function EditBlogsPage({ params }: { params: Promise<{ id: 
 
     return (
         <>
-            <PageHeader title="Blog yazısını düzenle" backHref="/admin/blogs" />
+            <PageHeader title="Blog yazısını düzenle" back={{ href: '/admin/blogs', label: 'Blog yazıları' }} />
             <ResourceForm resource="blogs" id={id} fields={blogFields} initial={{ ...record }} />
         </>
     )

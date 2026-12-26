@@ -77,7 +77,7 @@ export default function CartPage() {
     return (
         <section className="shell py-10 md:py-14">
             <div className="flex items-end justify-between gap-4 mb-8">
-                <h1 className="heading text-3xl md:text-5xl">Sepetim</h1>
+                <h1 className="heading text-3xl md:text-4xl">Sepetim</h1>
                 <button onClick={() => dispatch(clearCart())} className="text-muted underline underline-offset-4 hover:text-ink py-2">Sepeti boşalt</button>
             </div>
 

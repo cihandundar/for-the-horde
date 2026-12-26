@@ -4,11 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import React, { useEffect, useState } from "react";
-import { FiMenu, FiSearch, FiShoppingBag, FiUser, FiX } from "react-icons/fi";
+import React, { useEffect } from "react";
+import type { IconType } from "react-icons";
+import { FiHeart, FiSearch, FiSettings, FiShoppingCart, FiUser } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
-import LogoutButton from "../logout/LogoutButton";
+import type { CategoryTile } from "@/lib/products";
+import MobileMenu from "./MobileMenu";
 
 const PAGE_TITLES: Record<string, string> = {
     "/": "Ana sayfa",
@@ -17,148 +19,106 @@ const PAGE_TITLES: Record<string, string> = {
     "/blog": "Blog",
     "/contact-us": "İletişim",
     "/products": "Ürünler",
-    "/profile": "Profilim",
+    "/favorites": "Favorilerim",
+    "/profile": "Hesabım",
     "/cart": "Sepetim",
     "/signin": "Giriş yap",
     "/signup": "Kayıt ol",
 };
 
-function SearchForm({ onDone }: { onDone?: () => void }) {
+const PAGES = [
+    { name: "Blog", href: "/blog" },
+    { name: "Hakkımızda", href: "/about-us" },
+    { name: "İletişim", href: "/contact-us" },
+];
+
+function SearchForm() {
     const router = useRouter();
 
     const submit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
         router.push(q ? `/products?${new URLSearchParams({ q })}` : "/products");
-        onDone?.();
     };
 
     return (
-        <form onSubmit={submit} role="search" className="relative w-full">
-            <FiSearch aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-            <input name="q" type="search" placeholder="Ürün ara" aria-label="Ürün ara" className="field !pl-10" />
+        <form onSubmit={submit} role="search" className="relative w-full text-ink">
+            <input name="q" type="search" placeholder="Ürün, marka veya kategori ara" aria-label="Ürün ara" className="field !border-transparent !pr-14" />
+            <button aria-label="Ara" className="absolute right-1 top-1 bottom-1 w-11 grid place-items-center rounded-lg bg-gold text-on-gold text-lg hover:bg-gold-light"><FiSearch aria-hidden /></button>
         </form>
     );
 }
 
-const Navbar = (): React.ReactElement => {
+/** An icon with its name below, and a number for the cart and favorites. */
+function Action({ href, icon: Icon, label, count = 0, className = "" }: { href: string; icon: IconType; label: string; count?: number; className?: string }) {
+    return (
+        <Link href={href} aria-label={count > 0 ? `${label}, ${count} ürün` : undefined} className={`relative flex flex-col items-center justify-center gap-1 min-w-12 h-12 px-2 rounded-lg text-xs font-semibold whitespace-nowrap hover:text-gold ${className}`}>
+            <span className="relative text-[1.375rem]">
+                <Icon aria-hidden />
+                {count > 0 && <span className="absolute -top-2 -right-2.5 min-w-4.5 h-4.5 px-1 grid place-items-center rounded-full bg-gold text-on-gold text-[0.6875rem] font-extrabold tabular-nums">{count}</span>}
+            </span>
+            <span className="max-sm:sr-only">{label}</span>
+        </Link>
+    );
+}
+
+export default function Navbar({ categories }: { categories: CategoryTile[] }): React.ReactElement {
     const { data: session } = useSession();
     const pathname = usePathname();
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
     const cartCount = useSelector((state: RootState) => state.cart.items.reduce((sum, item) => sum + item.quantity, 0));
+    const favoriteCount = useSelector((state: RootState) => state.favorites.favorites.length);
 
     const home = session ? "/home" : "/";
-    const routes = [
-        { name: "Ana sayfa", href: home },
-        { name: "Ürünler", href: "/products" },
-        { name: "Blog", href: "/blog" },
-        { name: "Hakkımızda", href: "/about-us" },
-        { name: "İletişim", href: "/contact-us" },
-        ...(session?.user?.role === "admin" ? [{ name: "Panel", href: "/admin" }] : []),
+    const isAdmin = session?.user?.role === "admin";
+    const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+    const shopLinks = [
+        { name: "Tüm ürünler", href: "/products" },
+        ...categories.map(({ name }) => ({ name, href: `/products?${new URLSearchParams({ category: name })}` })),
+        { name: "İndirimdekiler", href: "/products?sale=true" },
     ];
-    const isCurrent = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
-
-    useEffect(() => {
-        document.body.style.overflow = isMenuOpen ? "hidden" : "";
-        return () => {
-            document.body.style.overflow = "";
-        };
-    }, [isMenuOpen]);
 
     useEffect(() => {
         const title = PAGE_TITLES[pathname];
         document.title = title ? `${title} | Warcraft` : "Warcraft";
     }, [pathname]);
 
-    const closeMenu = () => setIsMenuOpen(false);
-    const iconButton = "relative grid place-items-center w-11 h-11 rounded-lg text-xl hover:bg-ink-soft";
-
     return (
-        <header className="sticky top-0 z-30 bg-ink text-white border-b border-white/15">
-            <div className="shell flex items-center gap-2 lg:gap-8 h-[72px]">
-                <Link href={home} className="flex items-center gap-2 sm:gap-3 shrink-0" onClick={closeMenu}>
-                    <Image src="/images/logo-gold.png" alt="" width={52} height={52} priority className="w-11 h-11 sm:w-13 sm:h-13" />
-                    <span className="heading text-lg sm:text-2xl text-gold">Warcraft</span>
-                </Link>
-
-                <nav aria-label="Ana menü" className="hidden lg:block">
-                    <ul className="flex gap-6">
-                        {routes.map((route) => (
-                            <li key={route.name}>
-                                <Link
-                                    href={route.href}
-                                    aria-current={isCurrent(route.href) ? "page" : undefined}
-                                    className={`block py-2 font-medium border-b-2 whitespace-nowrap ${isCurrent(route.href) ? "border-gold text-gold" : "border-transparent hover:border-white/40"}`}
-                                >
-                                    {route.name}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </nav>
-
-                <div className="ml-auto flex items-center sm:gap-1">
-                    <div className="hidden xl:block w-52 mr-2"><SearchForm /></div>
-                    <Link href="/products" aria-label="Ürün ara" className={`${iconButton} hidden lg:grid xl:hidden`}><FiSearch aria-hidden /></Link>
-                    {session && <Link href="/profile" aria-label="Profilim" className={iconButton}><FiUser aria-hidden /></Link>}
-                    <Link href="/cart" aria-label={`Sepet, ${cartCount} ürün`} className={iconButton}>
-                        <FiShoppingBag aria-hidden />
-                        {cartCount > 0 && (
-                            <span className="absolute top-0.5 right-0 min-w-5 h-5 px-1 grid place-items-center rounded-full bg-gold text-ink text-xs font-bold tabular-nums">
-                                {cartCount}
-                            </span>
-                        )}
+        <header className="sticky top-0 z-30">
+            <div className="on-dark bg-ink text-white">
+                <div className="shell flex flex-wrap items-center gap-x-3 lg:gap-x-10 py-3">
+                    <MobileMenu categories={categories} pages={PAGES} />
+                    <Link href={home} className="flex items-center gap-2.5 shrink-0">
+                        <Image src="/images/logo-gold.png" alt="" width={48} height={48} priority className="w-10 h-10 lg:w-12 lg:h-12" />
+                        <span className="wordmark text-lg lg:text-2xl text-gold">Warcraft</span>
                     </Link>
-                    <div className="hidden lg:flex items-center gap-2 ml-2">
-                        {session ? <LogoutButton /> : (
-                            <>
-                                <Link href="/signin" className="btn border border-white/30 hover:border-white !px-5 whitespace-nowrap">Giriş yap</Link>
-                                <Link href="/signup" className="btn btn-brand !px-5 whitespace-nowrap">Kayıt ol</Link>
-                            </>
-                        )}
+                    <div className="max-lg:order-last max-lg:w-full max-lg:mt-3 lg:flex-1 lg:max-w-2xl lg:mx-auto"><SearchForm /></div>
+                    <div className="ml-auto lg:ml-0 flex items-center gap-0.5 sm:gap-2 -mr-2">
+                        {isAdmin && <Action href="/admin" icon={FiSettings} label="Panel" className="max-sm:hidden" />}
+                        <Action href={session ? "/profile" : "/signin"} icon={FiUser} label={session ? "Hesabım" : "Giriş yap"} />
+                        <Action href="/favorites" icon={FiHeart} label="Favoriler" count={favoriteCount} className="max-sm:hidden" />
+                        <Action href="/cart" icon={FiShoppingCart} label="Sepetim" count={cartCount} />
                     </div>
-                    <button
-                        className={`${iconButton} lg:hidden`}
-                        aria-label={isMenuOpen ? "Menüyü kapat" : "Menüyü aç"}
-                        aria-expanded={isMenuOpen}
-                        onClick={() => setIsMenuOpen(!isMenuOpen)}
-                    >
-                        {isMenuOpen ? <FiX aria-hidden /> : <FiMenu aria-hidden />}
-                    </button>
                 </div>
             </div>
 
-            {isMenuOpen && (
-                <div className="lg:hidden absolute inset-x-0 top-full h-[calc(100dvh-72px)] overflow-y-auto bg-ink border-t border-white/15">
-                    <div className="shell py-6 flex flex-col gap-6">
-                        <SearchForm onDone={closeMenu} />
-                        <nav aria-label="Ana menü">
-                            <ul>
-                                {routes.map((route) => (
-                                    <li key={route.name} className="border-b border-white/15">
-                                        <Link
-                                            href={route.href}
-                                            onClick={closeMenu}
-                                            aria-current={isCurrent(route.href) ? "page" : undefined}
-                                            className={`heading block py-4 text-2xl ${isCurrent(route.href) ? "text-gold" : ""}`}
-                                        >
-                                            {route.name}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </nav>
-                        {session ? <LogoutButton /> : (
-                            <div className="grid grid-cols-2 gap-3">
-                                <Link href="/signin" onClick={closeMenu} className="btn border border-white/30">Giriş yap</Link>
-                                <Link href="/signup" onClick={closeMenu} className="btn btn-brand">Kayıt ol</Link>
-                            </div>
-                        )}
-                    </div>
+            <div className="hidden lg:block bg-white border-b border-line">
+                <div className="shell flex items-center justify-between gap-8 text-[0.9375rem]">
+                    <nav aria-label="Kategoriler" className="min-w-0">
+                        <ul className="flex gap-6 overflow-x-auto [scrollbar-width:none]">
+                            {shopLinks.map((link) => (
+                                <li key={link.href}><Link href={link.href} className={`block py-3 font-semibold whitespace-nowrap hover:text-brand ${link.href.endsWith("sale=true") ? "text-bad" : ""}`}>{link.name}</Link></li>
+                            ))}
+                        </ul>
+                    </nav>
+                    <nav aria-label="Kurumsal" className="shrink-0">
+                        <ul className="flex gap-6 text-muted">
+                            {PAGES.map((page) => (
+                                <li key={page.href}><Link href={page.href} aria-current={isCurrent(page.href) ? "page" : undefined} className={`block py-3 hover:text-ink ${isCurrent(page.href) ? "text-ink font-semibold" : ""}`}>{page.name}</Link></li>
+                            ))}
+                        </ul>
+                    </nav>
                 </div>
-            )}
+            </div>
         </header>
     );
-};
-
-export default Navbar;
+}

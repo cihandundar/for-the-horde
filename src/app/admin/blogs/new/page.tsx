@@ -10,7 +10,7 @@ export default async function NewBlogsPage() {
 
     return (
         <>
-            <PageHeader title="Yeni blog yazısı" backHref="/admin/blogs" />
+            <PageHeader title="Yeni blog yazısı" back={{ href: '/admin/blogs', label: 'Blog yazıları' }} />
             <ResourceForm resource="blogs" fields={blogFields} />
         </>
     )

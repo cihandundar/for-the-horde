@@ -33,10 +33,10 @@ export default function SalesChart({ days }: { days: DaySales[] }) {
                         <ul className="relative flex h-full" aria-label="Son 30 günün satışları">
                             {days.map((day, index) => (
                                 <li key={index} tabIndex={0} aria-label={`${day.label}: ${formatPrice(day.total)}, ${day.orders} sipariş`} className="group relative flex-1 flex items-end justify-center px-px hover:bg-ink/5 focus-visible:bg-ink/5">
-                                    {day.total > 0 && <span className="w-full max-w-5 rounded-t bg-[#b0740c]" style={{ height: `max(2px, ${(day.total / max) * 100}%)` }} />}
+                                    {day.total > 0 && <span className="w-full max-w-5 rounded-t-[3px] bg-gold" style={{ height: `max(2px, ${(day.total / max) * 100}%)` }} />}
                                     <span
                                         aria-hidden
-                                        className={`pointer-events-none hidden group-hover:block group-focus-visible:block absolute bottom-full mb-1 z-10 bg-ink text-white text-sm rounded-md px-2.5 py-1.5 whitespace-nowrap ${index < 5 ? 'left-0' : index > days.length - 6 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}
+                                        className={`pointer-events-none hidden group-hover:block group-focus-visible:block absolute bottom-full mb-1 z-10 bg-surface text-ink border border-line-strong text-sm rounded-md px-2.5 py-1.5 whitespace-nowrap ${index < 5 ? 'left-0' : index > days.length - 6 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}
                                     >
                                         <b className="block tabular-nums">{formatPrice(day.total)}</b>
                                         {day.label}, {day.orders} sipariş
