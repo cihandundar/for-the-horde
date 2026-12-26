@@ -16,20 +16,28 @@ export default function Brands(): React.ReactElement | null {
 
     if (brands.length === 0) return null
 
+    // Short lists are repeated so that one half of the strip is wider than the screen.
+    const row = Array.from({ length: Math.ceil(12 / brands.length) }, () => brands).flat()
+
     return (
-        <section className="section !py-6">
-            <div className="shell">
-                <SectionHeader title="Markalar" />
-                <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
-                    {brands.map((brand) => (
-                        <li key={brand.name}>
-                            <Link href={`/products?${new URLSearchParams({ brand: brand.name })}`} className="panel h-full p-4 flex items-center justify-center gap-3 hover:border-ink">
-                                <img src={brand.logoUrl} alt="" loading="lazy" className="h-8 w-12 object-contain" />
-                                <span className="font-bold">{brand.name}</span>
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
+        <section className="section !py-6 reveal">
+            <div className="shell"><SectionHeader title="Markalar" /></div>
+            <div className="marquee">
+                {[0, 1].map((half) => (
+                    <ul key={half} aria-hidden={half === 1}>
+                        {row.map((brand, index) => {
+                            const copy = half === 1 || index >= brands.length
+                            return (
+                                <li key={index} aria-hidden={copy}>
+                                    <Link href={`/products?${new URLSearchParams({ brand: brand.name })}`} tabIndex={copy ? -1 : undefined} className="flex items-center justify-center gap-3 h-20 px-8 rounded-2xl bg-white text-lg font-bold whitespace-nowrap transition-colors hover:text-brand">
+                                        <img src={brand.logoUrl} alt="" className="h-8 max-w-20 object-contain" onError={(e) => { e.currentTarget.style.display = "none" }} />
+                                        {brand.name}
+                                    </Link>
+                                </li>
+                            )
+                        })}
+                    </ul>
+                ))}
             </div>
         </section>
     )

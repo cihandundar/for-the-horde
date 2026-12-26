@@ -11,7 +11,7 @@ export async function productFields(current?: { brand: string; category: string 
     ])
     return [
         { name: 'name', label: 'Ad', type: 'text' },
-        { name: 'sku', side: true, label: 'SKU', type: 'text' },
+        { name: 'sku', side: true, label: 'Stok kodu', type: 'text' },
         { name: 'brand', side: true, label: 'Marka', type: 'select', options: withCurrent(brands.map((brand) => brand.name), current?.brand), hint: 'Markalar sayfasından yeni marka ekleyebilirsiniz.' },
         { name: 'category', side: true, label: 'Kategori', type: 'select', options: withCurrent(categories.map((category) => category.name), current?.category), hint: 'Kategoriler sayfasından yeni kategori ekleyebilirsiniz.' },
         { name: 'price', side: true, label: 'Fiyat (USD)', type: 'number', step: '0.01', min: 0.01 },

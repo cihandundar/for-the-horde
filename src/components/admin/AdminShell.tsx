@@ -71,7 +71,7 @@ export default function AdminShell({ email, name, counts, alerts, children }: {
                     <Link href="/admin" className="flex items-center gap-3">
                         <Image src="/images/logo-gold.png" alt="" width={38} height={38} />
                         <span>
-                            <span className="wordmark block text-base text-gold">Warcraft</span>
+                            <span className="wordmark block text-base text-primary">Warcraft</span>
                             <span className="block text-xs text-muted mt-0.5">Yönetim paneli</span>
                         </span>
                     </Link>
@@ -88,12 +88,12 @@ export default function AdminShell({ email, name, counts, alerts, children }: {
                                         key={href}
                                         href={href}
                                         aria-current={active ? 'page' : undefined}
-                                        className={`${item} ${active ? 'bg-gold/15 text-ink font-semibold' : 'text-ink-soft hover:bg-surface hover:text-ink'}`}
+                                        className={`${item} ${active ? 'bg-primary/15 text-ink font-semibold' : 'text-ink-soft hover:bg-surface hover:text-ink'}`}
                                     >
-                                        <Icon aria-hidden className={`text-lg shrink-0 ${active ? 'text-gold' : 'text-muted'}`} />
+                                        <Icon aria-hidden className={`text-lg shrink-0 ${active ? 'text-primary' : 'text-muted'}`} />
                                         {label}
                                         {alerts[href] > 0
-                                            ? <span className="ml-auto min-w-6 px-1.5 rounded-full bg-gold text-on-gold text-xs font-bold leading-5 text-center tabular-nums">{alerts[href]}</span>
+                                            ? <span className="ml-auto min-w-6 px-1.5 rounded-full bg-primary text-on-primary text-xs font-bold leading-5 text-center tabular-nums">{alerts[href]}</span>
                                             : counts[href] !== undefined && <span className="ml-auto text-xs text-muted tabular-nums">{counts[href]}</span>}
                                     </Link>
                                 )
@@ -103,7 +103,7 @@ export default function AdminShell({ email, name, counts, alerts, children }: {
                 </nav>
                 <div className="mt-auto p-3 border-t border-line shrink-0">
                     <div className="flex items-center gap-3 px-3 py-2">
-                        <span aria-hidden className="grid place-items-center w-9 h-9 shrink-0 rounded-full bg-surface text-gold font-bold">{(name || email).charAt(0).toLocaleUpperCase('tr')}</span>
+                        <span aria-hidden className="grid place-items-center w-9 h-9 shrink-0 rounded-full bg-surface text-primary font-bold">{(name || email).charAt(0).toLocaleUpperCase('tr')}</span>
                         <span className="min-w-0 text-sm leading-tight">
                             <span className="block font-semibold truncate">{name || 'Yönetici'}</span>
                             <span className="block text-xs text-muted truncate">{email}</span>

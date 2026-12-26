@@ -4,7 +4,7 @@ import BlogGrid from './BlogGrid'
 
 export default function Blogs(): React.ReactElement {
     return (
-        <section className="section">
+        <section className="section reveal">
             <div className="shell">
                 <SectionHeader title="Blog'dan" link={{ href: '/blog', label: 'Tüm yazılar' }} />
                 <BlogGrid limit={4} />

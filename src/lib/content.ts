@@ -1,4 +1,4 @@
-export const BANNER_THEMES = ["dark", "gold", "light"] as const;
+export const BANNER_THEMES = ["red", "blue", "green", "pink", "purple", "gold", "light", "dark"] as const;
 export type BannerTheme = (typeof BANNER_THEMES)[number];
 
 /** A slide of the main banner. Without a title the picture fills the slide. */
@@ -73,7 +73,7 @@ export const DEFAULT_CONTENT: SiteContent = {
             "title": "Yeni telefonunuz burada",
             "text": "Güvendiğiniz markalardan akıllı telefon, tablet ve aksesuarlar.",
             "buttonText": "Alışverişe başlayın",
-            "theme": "dark"
+            "theme": "blue"
         },
         {
             "image": "/images/devices-pair.webp",
@@ -82,6 +82,14 @@ export const DEFAULT_CONTENT: SiteContent = {
             "text": "Ürünleri marka, kategori ve fiyata göre filtreleyin.",
             "buttonText": "Fiyatlara bakın",
             "theme": "gold"
+        },
+        {
+            "image": "/images/laptop-tablet.webp",
+            "link": "/products",
+            "title": "Evde de ofiste de yanınızda",
+            "text": "Tablet, bilgisayar ve aksesuarları bir arada bulun.",
+            "buttonText": "Modelleri inceleyin",
+            "theme": "purple"
         }
     ],
     "banners": [
@@ -90,14 +98,14 @@ export const DEFAULT_CONTENT: SiteContent = {
             "text": "Telefonunuzu tamamlayan aksesuarlar",
             "image": "/images/audio-watch.webp",
             "link": "/products",
-            "theme": "dark"
+            "theme": "pink"
         },
         {
             "title": "Bilgisayar ve tablet",
             "text": "İş, okul ve eğlence için",
             "image": "/images/laptop-tablet.webp",
             "link": "/products",
-            "theme": "light"
+            "theme": "green"
         }
     ],
     "services": [

@@ -32,7 +32,7 @@ export default function Filters({ params, href }: { params: URLSearchParams; hre
 
     const check = (label: string, checked: boolean, change: (next: URLSearchParams) => void) => (
         <label key={label} className="flex items-center gap-2.5 min-h-10 cursor-pointer">
-            <input type="checkbox" checked={checked} onChange={() => go(change)} className="w-4.5 h-4.5 accent-ink" />
+            <input type="checkbox" checked={checked} onChange={() => go(change)} className="w-4.5 h-4.5 accent-primary" />
             {label}
         </label>
     )

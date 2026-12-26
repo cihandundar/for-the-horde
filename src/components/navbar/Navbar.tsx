@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import React, { useEffect } from "react";
 import type { IconType } from "react-icons";
-import { FiHeart, FiSearch, FiSettings, FiShoppingCart, FiUser } from "react-icons/fi";
+import { FiGrid, FiHeart, FiSearch, FiSettings, FiShoppingCart, FiUser } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import type { CategoryTile } from "@/lib/products";
@@ -43,8 +43,8 @@ function SearchForm() {
 
     return (
         <form onSubmit={submit} role="search" className="relative w-full text-ink">
-            <input name="q" type="search" placeholder="Ürün, marka veya kategori ara" aria-label="Ürün ara" className="field !border-transparent !pr-14" />
-            <button aria-label="Ara" className="absolute right-1 top-1 bottom-1 w-11 grid place-items-center rounded-lg bg-gold text-on-gold text-lg hover:bg-gold-light"><FiSearch aria-hidden /></button>
+            <input name="q" type="search" placeholder="Ürün, marka veya kategori ara" aria-label="Ürün ara" className="field !min-h-12 !rounded-xl !bg-surface !border-transparent !pr-14" />
+            <button aria-label="Ara" className="absolute right-1 top-1 bottom-1 w-11 grid place-items-center rounded-lg bg-primary text-on-primary text-lg hover:bg-primary-dark"><FiSearch aria-hidden /></button>
         </form>
     );
 }
@@ -52,10 +52,10 @@ function SearchForm() {
 /** An icon with its name below, and a number for the cart and favorites. */
 function Action({ href, icon: Icon, label, count = 0, className = "" }: { href: string; icon: IconType; label: string; count?: number; className?: string }) {
     return (
-        <Link href={href} aria-label={count > 0 ? `${label}, ${count} ürün` : undefined} className={`relative flex flex-col items-center justify-center gap-1 min-w-12 h-12 px-2 rounded-lg text-xs font-semibold whitespace-nowrap hover:text-gold ${className}`}>
+        <Link href={href} aria-label={count > 0 ? `${label}, ${count} ürün` : undefined} className={`relative flex flex-col items-center justify-center gap-1 min-w-12 h-12 px-2 rounded-lg text-xs font-semibold whitespace-nowrap hover:text-brand ${className}`}>
             <span className="relative text-[1.375rem]">
                 <Icon aria-hidden />
-                {count > 0 && <span className="absolute -top-2 -right-2.5 min-w-4.5 h-4.5 px-1 grid place-items-center rounded-full bg-gold text-on-gold text-[0.6875rem] font-extrabold tabular-nums">{count}</span>}
+                {count > 0 && <span key={count} className="pop absolute -top-2 -right-2.5 min-w-4.5 h-4.5 px-1 grid place-items-center rounded-full bg-primary text-on-primary text-[0.6875rem] font-extrabold tabular-nums">{count}</span>}
             </span>
             <span className="max-sm:sr-only">{label}</span>
         </Link>
@@ -84,12 +84,12 @@ export default function Navbar({ categories }: { categories: CategoryTile[] }): 
 
     return (
         <header className="sticky top-0 z-30">
-            <div className="on-dark bg-ink text-white">
+            <div className="bg-white max-lg:border-b max-lg:border-line">
                 <div className="shell flex flex-wrap items-center gap-x-3 lg:gap-x-10 py-3">
                     <MobileMenu categories={categories} pages={PAGES} />
                     <Link href={home} className="flex items-center gap-2.5 shrink-0">
                         <Image src="/images/logo-gold.png" alt="" width={48} height={48} priority className="w-10 h-10 lg:w-12 lg:h-12" />
-                        <span className="wordmark text-lg lg:text-2xl text-gold">Warcraft</span>
+                        <span className="wordmark text-lg lg:text-2xl">Warcraft</span>
                     </Link>
                     <div className="max-lg:order-last max-lg:w-full max-lg:mt-3 lg:flex-1 lg:max-w-2xl lg:mx-auto"><SearchForm /></div>
                     <div className="ml-auto lg:ml-0 flex items-center gap-0.5 sm:gap-2 -mr-2">
@@ -106,7 +106,7 @@ export default function Navbar({ categories }: { categories: CategoryTile[] }): 
                     <nav aria-label="Kategoriler" className="min-w-0">
                         <ul className="flex gap-6 overflow-x-auto [scrollbar-width:none]">
                             {shopLinks.map((link) => (
-                                <li key={link.href}><Link href={link.href} className={`block py-3 font-semibold whitespace-nowrap hover:text-brand ${link.href.endsWith("sale=true") ? "text-bad" : ""}`}>{link.name}</Link></li>
+                                <li key={link.href}><Link href={link.href} className={`flex items-center gap-2 py-3 font-semibold whitespace-nowrap hover:text-brand ${link.href.endsWith("sale=true") ? "text-brand" : ""}`}>{link.href === "/products" && <FiGrid aria-hidden />}{link.name}</Link></li>
                             ))}
                         </ul>
                     </nav>

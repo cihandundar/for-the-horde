@@ -96,10 +96,10 @@ export default async function AdminDashboard() {
             <PageHeader title={admin.name ? `Merhaba, ${admin.name}` : 'Genel bakış'} />
             <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
                 {cards.map(({ icon: Icon, ...card }) => (
-                    <Link key={card.label} href={card.href} className="panel p-5 hover:border-gold transition-colors">
+                    <Link key={card.label} href={card.href} className="panel p-5 hover:border-primary transition-colors">
                         <div className="flex items-center justify-between gap-3 text-sm text-muted">
                             {card.label}
-                            <span aria-hidden className="grid place-items-center w-9 h-9 rounded-lg bg-gold/15 text-gold text-lg"><Icon /></span>
+                            <span aria-hidden className="grid place-items-center w-9 h-9 rounded-lg bg-primary/15 text-primary text-lg"><Icon /></span>
                         </div>
                         <div className="text-[1.75rem] leading-tight font-bold mt-2">{card.value}</div>
                         <div className="text-xs text-muted mt-1.5">{card.note}</div>
@@ -114,7 +114,7 @@ export default async function AdminDashboard() {
                 <Card title="Hızlı işlemler">
                     <ul className="grid sm:grid-cols-2 xl:grid-cols-1 gap-2">
                         {actions.map(({ icon: Icon, label, href }) => (
-                            <li key={href}><Link href={href} className="flex items-center gap-3 px-3.5 min-h-11 rounded-lg border border-line font-semibold text-sm hover:bg-surface hover:border-line-strong"><Icon aria-hidden className="text-lg text-gold" /> {label}</Link></li>
+                            <li key={href}><Link href={href} className="flex items-center gap-3 px-3.5 min-h-11 rounded-lg border border-line font-semibold text-sm hover:bg-surface hover:border-line-strong"><Icon aria-hidden className="text-lg text-primary" /> {label}</Link></li>
                         ))}
                     </ul>
                 </Card>

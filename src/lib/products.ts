@@ -97,6 +97,8 @@ export interface CategoryTile {
     name: string;
     /** A photo of one of its products. */
     image: string | null;
+    /** How many products it has. */
+    count: number;
 }
 
 /** Categories for the menu and the home page. Empty when the database is unavailable, because the menu is on every page. */
@@ -106,7 +108,8 @@ export const getCategoryTiles = cache(async (): Promise<CategoryTile[]> => {
         const products = await Promise.all(categories.map(({ name }) =>
             prisma.products.findFirst({ where: { category: name }, orderBy: { id: "desc" } })
         ));
-        return categories.map(({ name }, index) => ({ name, image: products[index] ? toProduct(products[index]).images[0] ?? null : null }));
+        const counts = await Promise.all(categories.map(({ name }) => prisma.products.count({ where: { category: name } })));
+        return categories.map(({ name }, index) => ({ name, count: counts[index], image: products[index] ? toProduct(products[index]).images[0] ?? null : null }));
     } catch (error) {
         console.error("Categories could not be loaded:", error instanceof Error ? error.message.trim() : error);
         return [];

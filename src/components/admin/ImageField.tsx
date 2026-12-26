@@ -51,11 +51,11 @@ export default function ImageField({ label, value, max, onChange }: Props) {
                             {index > 0 && <button type="button" title="Ana görsel yap" aria-label="Ana görsel yap" className={small} onClick={() => onChange([image, ...value.filter((_, i) => i !== index)])}><FiStar aria-hidden /></button>}
                             <button type="button" title="Kaldır" aria-label="Görseli kaldır" className={small} onClick={() => onChange(value.filter((_, i) => i !== index))}><FiTrash2 aria-hidden /></button>
                         </div>
-                        {max > 1 && index === 0 && <span className="absolute left-1.5 bottom-1.5 px-2 py-0.5 rounded-md bg-gold text-on-gold text-xs font-bold">Ana görsel</span>}
+                        {max > 1 && index === 0 && <span className="absolute left-1.5 bottom-1.5 px-2 py-0.5 rounded-md bg-primary text-on-primary text-xs font-bold">Ana görsel</span>}
                     </div>
                 ))}
                 {(max === 1 || value.length < max) && (
-                    <label className="w-32 h-32 rounded-xl border border-dashed border-line-strong grid place-content-center justify-items-center gap-2 text-sm text-muted text-center cursor-pointer hover:border-gold hover:text-ink focus-within:border-gold focus-within:text-ink">
+                    <label className="w-32 h-32 rounded-xl border border-dashed border-line-strong grid place-content-center justify-items-center gap-2 text-sm text-muted text-center cursor-pointer hover:border-primary hover:text-ink focus-within:border-primary focus-within:text-ink">
                         <FiUpload aria-hidden className="text-xl" />
                         {uploading ? 'Yükleniyor...' : max === 1 && value.length ? 'Değiştir' : 'Görsel yükle'}
                         <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple={max > 1} disabled={uploading} onChange={upload} className="sr-only" />

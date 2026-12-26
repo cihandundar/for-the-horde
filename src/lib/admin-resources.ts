@@ -23,7 +23,7 @@ function features(value: unknown): Record<string, string> {
 
 async function productData(body: Body, id?: string) {
     const name = text(body, "name", "Ad");
-    const sku = text(body, "sku", "SKU", 100);
+    const sku = text(body, "sku", "Stok kodu", 100);
     const brand = text(body, "brand", "Marka");
     const category = text(body, "category", "Kategori");
     const price = Math.round(number(body.price, "Fiyat", 0.01, 999_999) * 100) / 100;
@@ -43,7 +43,7 @@ async function productData(body: Body, id?: string) {
     // Products created before the panel may use a brand or category that has no record of its own.
     if (!brandRecord && current?.brand !== brand) throw new AdminError("Mevcut bir marka seçin");
     if (!categoryRecord && current?.category !== category) throw new AdminError("Mevcut bir kategori seçin");
-    if (sameSku) throw new AdminError("Bu SKU başka bir üründe kullanılıyor", 409);
+    if (sameSku) throw new AdminError("Bu stok kodu başka bir üründe kullanılıyor", 409);
 
     return {
         name,

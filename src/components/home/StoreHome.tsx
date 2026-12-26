@@ -5,6 +5,7 @@ import Categories from '@/components/categories/Categories'
 import Cta from '@/components/cta/Cta'
 import Accordion from '@/components/faq/Accordion'
 import Hero from '@/components/hero/Hero'
+import Deals from '@/components/products/Deals'
 import OurServices from '@/components/our-services/OurServices'
 import PopularProducts from '@/components/popular-products/PopularProducts'
 import Products from '@/components/products/Products'
@@ -15,15 +16,16 @@ export default async function StoreHome() {
     const { heroSlides, banners, services, faq } = await getContent()
 
     return (
-        <main>
+        <main className="bg-surface">
             <h1 className="sr-only">Warcraft: akıllı telefon ve teknoloji mağazası</h1>
             <Hero slides={heroSlides} banners={banners} />
-            <OurServices services={services} />
             <Categories />
+            <Deals />
             <PopularProducts />
             <Cta />
             <Products />
             <Brands />
+            <OurServices services={services} />
             <Blogs />
             {faq.length > 0 && <Accordion items={faq} />}
         </main>

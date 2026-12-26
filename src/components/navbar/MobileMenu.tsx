@@ -40,7 +40,7 @@ export default function MobileMenu({ categories, pages }: { categories: Category
 
     const close = () => setOpen(false);
     const shop = [
-        { name: "Tüm ürünler", href: "/products", icon: <span className={`${thumb} bg-ink text-gold`}><FiGrid aria-hidden /></span> },
+        { name: "Tüm ürünler", href: "/products", icon: <span className={`${thumb} bg-primary text-on-primary`}><FiGrid aria-hidden /></span> },
         ...categories.map(({ name, image }) => ({
             name,
             href: `/products?${new URLSearchParams({ category: name })}`,
@@ -57,27 +57,27 @@ export default function MobileMenu({ categories, pages }: { categories: Category
 
             <dialog ref={dialog} aria-label="Menü" className="drawer drawer-left" onClose={close} onClick={(e) => e.target === dialog.current && close()}>
                 <div className="h-full flex flex-col">
-                    <div className="on-dark bg-ink text-white shrink-0 px-5 pt-4 pb-5">
+                    <div className="bg-white border-b border-line shrink-0 px-5 pt-4 pb-5">
                         <div className="flex items-center justify-between">
                             <span className="flex items-center gap-2.5">
                                 <Image src="/images/logo-gold.png" alt="" width={40} height={40} />
-                                <span className="wordmark text-lg text-gold">Warcraft</span>
+                                <span className="wordmark text-lg">Warcraft</span>
                             </span>
-                            <button onClick={close} aria-label="Menüyü kapat" className="grid place-items-center w-11 h-11 -mr-2 rounded-full bg-white/10 text-xl hover:bg-white/20"><FiX aria-hidden /></button>
+                            <button onClick={close} aria-label="Menüyü kapat" className="grid place-items-center w-11 h-11 -mr-2 rounded-full bg-surface text-xl hover:bg-line"><FiX aria-hidden /></button>
                         </div>
                         {session ? (
-                            <Link href="/profile" onClick={close} className="flex items-center gap-3 mt-4 p-3 rounded-xl bg-white/10 hover:bg-white/15">
-                                <FiUser aria-hidden className="text-xl text-gold shrink-0" />
+                            <Link href="/profile" onClick={close} className="flex items-center gap-3 mt-4 p-3 rounded-xl bg-surface hover:bg-line">
+                                <FiUser aria-hidden className="text-xl text-brand shrink-0" />
                                 <span className="min-w-0">
                                     <span className="block font-bold leading-tight">Hesabım</span>
-                                    <span className="block text-sm text-white/75 truncate">{session.user?.email}</span>
+                                    <span className="block text-sm text-muted truncate">{session.user?.email}</span>
                                 </span>
                                 <FiChevronRight aria-hidden className="ml-auto shrink-0" />
                             </Link>
                         ) : (
                             <div className="grid grid-cols-2 gap-2.5 mt-4">
                                 <Link href="/signin" onClick={close} className="btn btn-brand">Giriş yap</Link>
-                                <Link href="/signup" onClick={close} className="btn bg-white/10 hover:bg-white/20">Kayıt ol</Link>
+                                <Link href="/signup" onClick={close} className="btn btn-outline">Kayıt ol</Link>
                             </div>
                         )}
                     </div>

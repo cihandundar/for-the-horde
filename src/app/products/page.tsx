@@ -54,7 +54,7 @@ function ProductList() {
     return (
         <>
             <Breadcrumb title={title} />
-            <section className="shell py-6 md:py-8 grid lg:grid-cols-[15rem_1fr] gap-8 items-start">
+            <section className="shell py-5 md:py-6 grid lg:grid-cols-[15rem_1fr] gap-8 items-start">
                 <aside aria-label="Filtreler" className="max-lg:hidden panel p-5 sticky top-40 max-h-[calc(100dvh-11rem)] overflow-y-auto">
                     <Filters params={params} href={href} />
                 </aside>

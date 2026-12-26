@@ -41,7 +41,7 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
     )
 }
 
-const THEMES: Record<BannerTheme, string> = { dark: 'Koyu', gold: 'Altın', light: 'Açık gri' }
+const THEMES: Record<BannerTheme, string> = { red: 'Kırmızı', blue: 'Mavi', green: 'Yeşil', pink: 'Pembe', purple: 'Mor', gold: 'Sarı', light: 'Beyaz', dark: 'Siyah' }
 const ICONS: Record<Service['icon'], string> = {
     truck: 'Kargo aracı', lock: 'Kilit', return: 'İade', support: 'Kulaklık', shield: 'Kalkan', card: 'Kart', gift: 'Hediye',
 }
@@ -147,7 +147,7 @@ export default function ContentForm({ content }: { content: SiteContent }) {
                         type="button"
                         onClick={() => setActive(key)}
                         aria-current={active === key || undefined}
-                        className={`px-3 min-h-10 rounded-lg text-left text-sm whitespace-nowrap ${active === key ? 'bg-gold/15 font-semibold' : 'text-ink-soft hover:bg-surface'}`}
+                        className={`px-3 min-h-10 rounded-lg text-left text-sm whitespace-nowrap ${active === key ? 'bg-primary/15 font-semibold' : 'text-ink-soft hover:bg-surface'}`}
                     >
                         {SECTIONS[key][0]}
                     </button>

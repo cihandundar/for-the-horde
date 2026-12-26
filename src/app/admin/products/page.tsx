@@ -30,7 +30,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                     { label: 'Tümü', href: `/admin/products${q && `?${new URLSearchParams({ q })}`}`, count: total, active: !lowOnly },
                     { label: 'Azalan stok', href: `/admin/products?${new URLSearchParams({ stock: 'low', ...(q && { q }) })}`, count: low, active: lowOnly },
                 ]} />
-                <Search placeholder="Ad, SKU veya marka ara" value={q} hidden={{ stock: lowOnly ? 'low' : '' }} />
+                <Search placeholder="Ad, stok kodu veya marka ara" value={q} hidden={{ stock: lowOnly ? 'low' : '' }} />
             </Toolbar>
             <Table columns={['', 'Ürün', 'Marka', 'Kategori', 'Fiyat', 'Stok', 'Popüler', '']} empty={records.length === 0}>
                 {records.map(toProduct).map((record) => (

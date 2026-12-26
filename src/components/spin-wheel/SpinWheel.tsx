@@ -7,7 +7,7 @@ import type { Coupon } from "@/lib/pricing";
 import { FiX } from "react-icons/fi";
 import { RootState } from "@/redux/store";
 
-const COLORS = ["#855300", "#1a140d", "#a03a1c", "#655d52", "#2f6f5e", "#7d3c5d"];
+const COLORS = ["#c80927", "#1c1c21", "#2450c4", "#0b7350", "#6d35b8", "#a34700"];
 
 export default function SpinWheel() {
     const dispatch = useDispatch();
@@ -140,7 +140,7 @@ export default function SpinWheel() {
                         className="w-64 h-64 rounded-full border-4 border-ink relative"
                         style={{
                             background: `conic-gradient(${coupons
-                                .map((_, i) => `${i === coupons.length - 1 && i % COLORS.length === 0 && i > 0 ? "#3c4f6b" : COLORS[i % COLORS.length]} ${(i * 100) / coupons.length}% ${((i + 1) * 100) / coupons.length}%`)
+                                .map((_, i) => `${i === coupons.length - 1 && i % COLORS.length === 0 && i > 0 ? "#5f616b" : COLORS[i % COLORS.length]} ${(i * 100) / coupons.length}% ${((i + 1) * 100) / coupons.length}%`)
                                 .join(", ")})`,
                         }}
                     >

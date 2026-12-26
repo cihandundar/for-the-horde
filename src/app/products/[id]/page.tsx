@@ -101,7 +101,7 @@ export default async function ProductDetail({ params }: Props) {
                 <div>
                     <h2 className="heading text-xl md:text-2xl mb-3">Özellikler</h2>
                     <dl className="rounded-xl overflow-hidden">
-                        {[...features, ['SKU', product.sku]].map(([key, value]) => (
+                        {[...features, ['Stok kodu', product.sku]].map(([key, value]) => (
                             <div key={key} className="grid grid-cols-[2fr_3fr] gap-4 px-4 py-3 odd:bg-surface">
                                 <dt className="text-muted">{featureLabel(key)}</dt>
                                 <dd className="font-semibold break-words min-w-0">{value}</dd>

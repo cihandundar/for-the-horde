@@ -1,18 +1,6 @@
-"use client"
 import React from 'react'
-import SectionHeader from '@/components/layout/SectionHeader'
-import ProductGrid from '@/components/product/ProductGrid'
-import { useProducts } from '@/components/product/useProducts'
+import ProductSlider from '@/components/product/ProductSlider'
 
 export default function Products(): React.ReactElement {
-    const { products, loading, error } = useProducts('limit=8')
-
-    return (
-        <section className="section">
-            <div className="shell">
-                <SectionHeader title="Yeni gelenler" link={{ href: '/products', label: 'Tüm ürünler' }} />
-                <ProductGrid products={products} loading={loading} error={error} empty="Henüz ürün yok." />
-            </div>
-        </section>
-    )
+    return <ProductSlider title="Yeni gelenler" query="limit=12" columns={5} />
 }

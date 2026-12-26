@@ -18,20 +18,20 @@ const Footer = async () => {
     const socials = SOCIAL_NETWORKS.filter((network) => footer.socials[network])
 
     return (
-        <footer className="on-dark bg-ink text-white mt-8">
+        <footer className="bg-white border-t border-line">
             <div className="shell py-12 md:py-16 grid gap-10 lg:grid-cols-[1fr_1.8fr]">
                 <div className="flex flex-col items-start gap-5">
                     <Link href="/" className="flex items-center gap-3">
                         <Image src="/images/logo-gold.png" alt="" width={48} height={48} />
-                        <span className="wordmark text-2xl text-gold">Warcraft</span>
+                        <span className="wordmark text-2xl">Warcraft</span>
                     </Link>
-                    <p className="text-white/75 max-w-[36ch]">{footer.description}</p>
+                    <p className="text-muted max-w-[36ch]">{footer.description}</p>
                     {socials.length > 0 && (
                         <div className="flex gap-2 -ml-2.5">
                             {socials.map((network) => {
                                 const Icon = SOCIAL_ICONS[network]
                                 return (
-                                    <a key={network} href={footer.socials[network]} target="_blank" rel="noopener noreferrer" aria-label={network} className="grid place-items-center w-11 h-11 rounded-lg text-2xl  hover:text-gold">
+                                    <a key={network} href={footer.socials[network]} target="_blank" rel="noopener noreferrer" aria-label={network} className="grid place-items-center w-11 h-11 rounded-lg text-2xl  hover:text-brand">
                                         <Icon aria-hidden />
                                     </a>
                                 )
@@ -47,20 +47,20 @@ const Footer = async () => {
                             <h2 className="font-bold mb-2.5">{column.title}</h2>
                             <ul>
                                 {column.links.map((link) => (
-                                    <li key={link.label}><Link href={link.href} className="inline-block py-1.5 text-white/75 hover:text-white hover:underline underline-offset-4">{link.label}</Link></li>
+                                    <li key={link.label}><Link href={link.href} className="inline-block py-1.5 text-muted hover:text-brand hover:underline underline-offset-4">{link.label}</Link></li>
                                 ))}
                             </ul>
                         </div>
                     ))}
                 </div>
             </div>
-            <div className="border-t border-white/15">
-                <div className="shell py-5 flex flex-wrap justify-between gap-x-8 gap-y-2 text-sm text-white/75">
+            <div className="border-t border-line">
+                <div className="shell py-5 flex flex-wrap justify-between gap-x-8 gap-y-2 text-sm text-muted">
                     <span>© {new Date().getFullYear()} Warcraft. Tüm hakları saklıdır.</span>
                     {(privacy || terms) && (
                         <span className="flex gap-6">
-                            {privacy && <Link href="/privacy" className="hover:text-white hover:underline">Gizlilik Politikası</Link>}
-                            {terms && <Link href="/terms" className="hover:text-white hover:underline">Kullanım Koşulları</Link>}
+                            {privacy && <Link href="/privacy" className="hover:text-brand hover:underline">Gizlilik Politikası</Link>}
+                            {terms && <Link href="/terms" className="hover:text-brand hover:underline">Kullanım Koşulları</Link>}
                         </span>
                     )}
                 </div>
