@@ -1,43 +1,17 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import React from 'react'
-import { FaTruckFast } from "react-icons/fa6";
-import { RiGitRepositoryPrivateFill } from "react-icons/ri";
-import { FaUsers } from "react-icons/fa";
-import { MdOutlineSupportAgent } from "react-icons/md";
-import Link from 'next/link';
-
 
 export default function Cta(): React.ReactElement {
     return (
-        <section className="py-[75px] sm:px-0 px-2">
-            <div className="container max-w-screen-xl mx-auto">
-                <div className="flex items-center lg:flex-row flex-col justify-around shadow-lg rounded-lg py-10 border border-gray-100 bg-white">
-                    <Image src={"/images/cta-image.png"} alt="cta-image" width={500} height={250} />
-                    <div className="flex flex-col items-center text-center gap-3">
-                        <div className="text-4xl font-thin uppercase">Ready for an upgrade?</div>
-                        <div className="text-4xl">Discover the Latest Smartphones</div>
-                        <div className=" text-4xl font-thin">Powerful. Stylish. Affordable.</div>
-                        <div className="flex flex-wrap justify-center my-3 gap-3">
-                            <div className="w-full sm:w-1/2 lg:w-1/3 px-2 py-5 shadow-xl rounded-lg flex flex-col items-center border border-gray-100 sm:mb-0 mb-5">
-                                <FaTruckFast className='text-2xl mb-2' />
-                                <span>Fast Shipping</span>
-                            </div>
-                            <div className="w-full sm:w-1/2 lg:w-1/3 px-2 py-5 shadow-xl rounded-lg flex flex-col items-center border border-gray-100 sm:mb-0 mb-5">
-                                <RiGitRepositoryPrivateFill className='text-2xl mb-2' />
-                                <span>Secure Payment</span>
-                            </div>
-                            <div className="w-full sm:w-1/2 lg:w-1/3 px-2 py-5 shadow-xl rounded-lg flex flex-col items-center border border-gray-100 sm:mb-0 mb-5">
-                                <FaUsers className='text-2xl mb-2' />
-                                <span>Customer Satisfaction</span>
-                            </div>
-                            <div className="w-full sm:w-1/2 lg:w-1/3 px-2 py-5 shadow-xl rounded-lg flex flex-col items-center border border-gray-100 sm:mb-0 mb-5">
-                                <MdOutlineSupportAgent className='text-2xl mb-2' />
-                                <span>24/7 Support</span>
-                            </div>
-                        </div>
-                        <Link href="/products" className='bg-blue-400 py-5 px-20 text-center rounded-lg font-bold shadow-lg hover:bg-blue-300'>Shop Now</Link>
-                    </div>
+        <section className="shell section">
+            <div className="bg-surface rounded-2xl overflow-hidden grid md:grid-cols-2 items-center">
+                <div className="p-8 md:p-14">
+                    <h2 className="heading text-3xl md:text-5xl">Yenilenmeye hazır mısınız?</h2>
+                    <p className="text-lg text-muted mt-4 max-w-[36ch]">En yeni akıllı telefonları keşfedin. Güçlü, şık ve uygun fiyatlı.</p>
+                    <Link href="/products" className="btn btn-brand mt-8">Alışverişe başlayın</Link>
                 </div>
+                <Image src="/images/cta-phone.jpg" alt="" width={465} height={890} className="h-72 md:h-96 w-auto mx-auto pb-8 md:py-8 md:pb-8 mix-blend-multiply" />
             </div>
         </section>
     )

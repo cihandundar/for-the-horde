@@ -1,5 +1,5 @@
 import type { Prisma, Products } from "@/generated/prisma";
-import { isObjectId } from "@/lib/api";
+import { escapeRegex, isObjectId } from "@/lib/api";
 import { prisma } from "@/lib/prismadb";
 import type { Product } from "@/types/product";
 
@@ -34,16 +34,30 @@ export async function getProduct(id: string): Promise<Product | null> {
     return record && toProduct(record);
 }
 
-export async function listProducts(options: { page: number; limit: number; featured?: boolean }) {
-    const where = options.featured ? { featured: true } : {};
+const SORTS: Record<string, Prisma.ProductsOrderByWithRelationInput[]> = {
+    newest: [{ id: "desc" }],
+    "price-asc": [{ price: "asc" }, { id: "desc" }],
+    "price-desc": [{ price: "desc" }, { id: "desc" }],
+};
+
+export async function listProducts(options: { page: number; limit: number; featured?: boolean; q?: string; category?: string; sort?: string }) {
+    const where: Prisma.ProductsWhereInput = {
+        ...(options.featured && { featured: true }),
+        ...(options.category && { category: options.category }),
+        ...(options.q && {
+            OR: (["name", "brand", "category"] as const).map((field) => ({
+                [field]: { contains: escapeRegex(options.q!), mode: "insensitive" as const },
+            })),
+        }),
+    };
     const [records, total] = await Promise.all([
         prisma.products.findMany({
             where,
-            orderBy: { id: "desc" },
+            orderBy: options.sort && Object.hasOwn(SORTS, options.sort) ? SORTS[options.sort] : SORTS.newest,
             skip: (options.page - 1) * options.limit,
             take: options.limit,
         }),
         prisma.products.count({ where }),
     ]);
-    return { products: records.map(toProduct), totalPages: Math.max(1, Math.ceil(total / options.limit)) };
+    return { products: records.map(toProduct), total, totalPages: Math.max(1, Math.ceil(total / options.limit)) };
 }

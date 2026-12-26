@@ -4,9 +4,10 @@ import React, { useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { applyCoupon } from "@/redux/features/cardSlice";
 import type { Coupon } from "@/lib/pricing";
+import { FiX } from "react-icons/fi";
 import { RootState } from "@/redux/store";
 
-const COLORS = ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#a78bfa", "#f43f5e"];
+const COLORS = ["#855300", "#1a140d", "#a03a1c", "#655d52", "#2f6f5e", "#7d3c5d"];
 
 export default function SpinWheel() {
     const dispatch = useDispatch();
@@ -95,8 +96,8 @@ export default function SpinWheel() {
 
     if (hasSpun && !isOpen) {
         return (
-            <div className="text-center p-4 bg-green-100 rounded-md text-green-700 font-semibold mb-3">
-                🎉 You have {discount}% discount with code: <code>{resultCoupon?.code}</code>
+            <div className="p-4 bg-white border border-line rounded-lg font-medium">
+                <b>{resultCoupon?.code}</b> koduyla %{discount} indiriminiz var
             </div>
         );
     }
@@ -105,9 +106,9 @@ export default function SpinWheel() {
         return (
             <button
                 onClick={openModal}
-                className="bg-purple-600 text-white py-2 px-6 rounded-lg hover:bg-purple-700 cursor-pointer"
+                className="btn btn-outline"
             >
-                Try Your Luck! Spin for Discount
+                Çarkı çevirin, indirim kazanın
             </button>
         );
     }
@@ -119,23 +120,27 @@ export default function SpinWheel() {
             <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
                 <div
                     onClick={(e) => e.stopPropagation()}
-                    className="bg-white rounded-lg p-6 max-w-md w-full shadow-lg flex flex-col items-center"
+                    className="bg-white rounded-2xl p-6 max-w-md w-full flex flex-col items-center"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="İndirim çarkı"
                 >
                     <button
                         onClick={closeModal}
-                        className="self-end text-gray-700 hover:text-gray-900 text-3xl font-bold mb-2 cursor-pointer"
+                        className="self-end grid place-items-center w-11 h-11 rounded-lg text-2xl hover:bg-surface"
+                        aria-label="Kapat"
                         disabled={spinning}
                     >
-                        &times;
+                        <FiX aria-hidden />
                     </button>
 
-                    <div aria-hidden className="text-2xl leading-none text-gray-800">▼</div>
+                    <div aria-hidden className="text-2xl leading-none text-brand">▼</div>
                     <div
                         ref={wheelRef}
-                        className="w-64 h-64 rounded-full border-2 border-gray-800 relative"
+                        className="w-64 h-64 rounded-full border-4 border-ink relative"
                         style={{
                             background: `conic-gradient(${coupons
-                                .map((_, i) => `${i === coupons.length - 1 && i % COLORS.length === 0 && i > 0 ? "#fb923c" : COLORS[i % COLORS.length]} ${(i * 100) / coupons.length}% ${((i + 1) * 100) / coupons.length}%`)
+                                .map((_, i) => `${i === coupons.length - 1 && i % COLORS.length === 0 && i > 0 ? "#3c4f6b" : COLORS[i % COLORS.length]} ${(i * 100) / coupons.length}% ${((i + 1) * 100) / coupons.length}%`)
                                 .join(", ")})`,
                         }}
                     >
@@ -152,12 +157,12 @@ export default function SpinWheel() {
                                         height: 20,
                                         transformOrigin: "0% 50%",
                                         transform: `rotate(${rotation}deg) translateX(50%)`,
-                                        color: "#222",
+                                        color: "#fff",
                                         fontWeight: "bold",
-                                        fontSize: 12,
+                                        fontSize: 15,
                                     }}
                                 >
-                                    {c.percent}%
+                                    %{c.percent}
                                 </div>
                             );
                         })}
@@ -166,14 +171,14 @@ export default function SpinWheel() {
                     <button
                         onClick={spin}
                         disabled={spinning || hasSpun}
-                        className="mt-6 cursor-pointer bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                        className="btn btn-brand mt-6"
                     >
-                        {spinning ? "Spinning..." : "Spin the Wheel!"}
+                        {spinning ? "Çark dönüyor..." : "Çarkı çevir"}
                     </button>
 
                     {resultCoupon && (
-                        <div className="mt-4 text-center text-green-600 font-bold text-lg mb-3">
-                            🎉 You won {resultCoupon.percent}% off! Code: <code>{resultCoupon.code}</code>
+                        <div className="mt-4 text-center text-lg" role="status">
+                            %{resultCoupon.percent} indirim kazandınız. Kod: <b>{resultCoupon.code}</b>
                         </div>
                     )}
                 </div>

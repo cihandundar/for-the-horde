@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React from 'react'
 import Breadcrumb from '@/components/breadcrumb/Breadcrumb'
@@ -11,9 +12,33 @@ interface Props {
     params: Promise<{ id: string }>
 }
 
+const FEATURE_LABELS: Record<string, string> = {
+    color: 'Renk',
+    warranty: 'Garanti',
+    release_year: 'Çıkış yılı',
+    storage: 'Depolama',
+    battery: 'Batarya',
+    screen_size: 'Ekran boyutu',
+    display: 'Ekran',
+    camera: 'Kamera',
+    processor: 'İşlemci',
+    weight: 'Ağırlık',
+    material: 'Malzeme',
+    connectivity: 'Bağlantı',
+    operating_system: 'İşletim sistemi',
+}
+
+/** Known English keys of older products are translated; others are shown as written in the panel. */
 const featureLabel = (key: string) => {
+    const known = FEATURE_LABELS[key.trim().toLowerCase().replace(/\s+/g, '_')]
+    if (known) return known
     const label = key.replace(/_/g, ' ')
-    return label.charAt(0).toUpperCase() + label.slice(1)
+    return label.charAt(0).toLocaleUpperCase('tr') + label.slice(1)
+}
+
+const stockLabel = (stock: number) => {
+    if (stock <= 0) return 'Tükendi'
+    return stock <= 5 ? `Son ${stock} ürün` : 'Stokta'
 }
 
 export default async function ProductDetail({ params }: Props) {
@@ -24,42 +49,37 @@ export default async function ProductDetail({ params }: Props) {
 
     return (
         <>
-            <Breadcrumb title={product.name} />
-            <section className="py-16 bg-white px-4">
-                <div className="container max-w-screen-xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-                    <ProductGallery images={product.images} name={product.name} />
+            <Breadcrumb title={product.name} compact />
+            <section className="shell py-8 md:py-14 grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+                <ProductGallery images={product.images} name={product.name} />
 
-                    <div className="flex flex-col shadow-2xl md:p-10 p-5 rounded-2xl">
-                        <div className="text-4xl font-bold">{product.name}</div>
-                        <div className="font-thin mb-3 text-xl">{product.brand}</div>
-                        {product.rating && (
-                            <div className="flex items-center gap-2 mb-3">
-                                <StarRating rating={product.rating.average} />
-                                <span className="font-bold">{product.rating.average}</span>
-                                <span className="font-thin">({product.rating.count} reviews)</span>
-                            </div>
-                        )}
-                        <div className="flex items-center gap-3 mb-4">
-                            <span className="bg-gray-900 text-white p-2 rounded-lg">{product.category}</span>
-                            <span className="bg-gray-900 text-white p-2 rounded-lg">{product.sku}</span>
-                        </div>
-                        <p className="text-gray-700 mb-4 whitespace-pre-line">{product.description}</p>
-                        {features.length > 0 && (
-                            <dl className="grid grid-cols-2 lg:grid-cols-3 gap-2 mb-4">
-                                {features.map(([key, value]) => (
-                                    <div key={key} className="border border-gray-200 p-2 rounded-lg text-center">
-                                        <dt className="text-sm text-gray-500">{featureLabel(key)}</dt>
-                                        <dd>{value}</dd>
-                                    </div>
-                                ))}
-                            </dl>
-                        )}
-                        <div className="text-4xl mb-2">{formatPrice(product.price)}</div>
-                        <div className={`font-semibold mb-3 ${product.stock > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                            {product.stock > 0 ? 'In Stock' : 'Out of Stock'}
-                        </div>
-                        <ProductActions product={product} />
+                <div>
+                    <div className="text-muted">
+                        {product.brand} /{' '}
+                        <Link href={`/products?${new URLSearchParams({ category: product.category })}`} className="underline underline-offset-4 hover:text-ink">{product.category}</Link>
                     </div>
+                    <h1 className="heading !normal-case text-3xl md:text-5xl mt-2 break-words">{product.name}</h1>
+                    {product.rating && (
+                        <div className="flex items-center gap-2 mt-4 text-muted">
+                            <StarRating rating={product.rating.average} /> {product.rating.average} ({product.rating.count} değerlendirme)
+                        </div>
+                    )}
+                    <div className="flex flex-wrap items-baseline gap-4 mt-6">
+                        <span className="text-4xl font-bold tabular-nums">{formatPrice(product.price)}</span>
+                        <span className={`font-medium ${product.stock > 0 ? 'text-green-700' : 'text-red-700'}`}>{stockLabel(product.stock)}</span>
+                    </div>
+                    <div className="mt-6"><ProductActions product={product} /></div>
+                    <p className="text-lg mt-8 max-w-[65ch] whitespace-pre-line">{product.description}</p>
+
+                    <h2 className="text-xl font-semibold mt-10 mb-2">Özellikler</h2>
+                    <dl className="border-t border-line">
+                        {[...features, ['SKU', product.sku]].map(([key, value]) => (
+                            <div key={key} className="flex justify-between gap-6 py-3 border-b border-line">
+                                <dt className="text-muted">{featureLabel(key)}</dt>
+                                <dd className="font-medium text-right break-words min-w-0">{value}</dd>
+                            </div>
+                        ))}
+                    </dl>
                 </div>
             </section>
         </>

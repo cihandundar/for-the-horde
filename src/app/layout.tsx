@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
+import { Barlow, Cinzel } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
@@ -8,17 +8,23 @@ import NextAuthSessionProvider from "../../providers/NextAuthSessionProvider";
 import ToastProvider from "../../providers/ToastProvider";
 import StoreProvider from "./StoreProvider";
 import StoreOnly from "@/components/admin/StoreOnly";
-import Cta from "@/components/cta/Cta";
+import Announcement from "@/components/layout/Announcement";
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-  display: "swap",
+const barlow = Barlow({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-barlow",
+});
+
+const cinzel = Cinzel({
+  subsets: ["latin", "latin-ext"],
+  weight: "700",
+  variable: "--font-cinzel",
 });
 
 export const metadata: Metadata = {
   title: "Warcraft",
-  description: "Smartphones, accessories and tech gadgets.",
+  description: "Akıllı telefon, aksesuar ve teknoloji ürünleri.",
 };
 
 // Statically generated pages pick up content changes within a minute even without a save in the panel.
@@ -30,16 +36,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${montserrat.variable} antialiased`}>
+    <html lang="tr" className={`${barlow.variable} ${cinzel.variable}`}>
+      <body className="antialiased">
         <StoreProvider>
           <NextAuthSessionProvider>
-            <StoreOnly><Navbar /></StoreOnly>
+            <StoreOnly>
+              <Announcement />
+              <Navbar />
+            </StoreOnly>
             <ToastProvider />
             {children}
           </NextAuthSessionProvider>
           <StoreOnly>
-            <Cta />
             <Footer />
           </StoreOnly>
         </StoreProvider>

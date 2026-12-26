@@ -1,10 +1,11 @@
 "use client"
 import React from 'react'
+import { FiHeart } from 'react-icons/fi'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/redux/store'
 import { FavoriteProduct, toggleFavorite } from '@/redux/features/favoriteSlice'
 
-export default function FavoriteButton({ product }: { product: FavoriteProduct }): React.ReactElement {
+export default function FavoriteButton({ product, className = '' }: { product: FavoriteProduct; className?: string }): React.ReactElement {
     const dispatch = useDispatch<AppDispatch>()
     const isActive = useSelector((state: RootState) => state.favorites.favorites.some((item) => item.id === product.id))
 
@@ -12,9 +13,11 @@ export default function FavoriteButton({ product }: { product: FavoriteProduct }
         <button
             type="button"
             aria-pressed={isActive}
-            aria-label={isActive ? `Remove ${product.name} from favorites` : `Add ${product.name} to favorites`}
-            className={`heart-sprite shrink-0 ${isActive ? 'is-active' : ''}`}
+            aria-label={isActive ? `${product.name} ürününü favorilerden çıkar` : `${product.name} ürününü favorilere ekle`}
+            className={`grid place-items-center w-11 h-11 shrink-0 rounded-lg bg-white border border-line text-xl hover:border-ink ${isActive ? 'text-brand' : ''} ${className}`}
             onClick={() => dispatch(toggleFavorite(product))}
-        />
+        >
+            <FiHeart aria-hidden className={isActive ? 'fill-current' : ''} />
+        </button>
     )
 }

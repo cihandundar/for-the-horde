@@ -4,7 +4,10 @@ import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "@/redux/store";
 import { removeFromCart, clearCart, increaseQuantity, decreaseQuantity, selectShippingOption, selectCartSummary, setSettings } from "@/redux/features/cardSlice";
 import Link from "next/link";
-import { FaRegTrashAlt, FaCartArrowDown } from "react-icons/fa";
+import { FiShoppingBag, FiTrash2 } from "react-icons/fi";
+import QuantityInput from "@/components/cart/QuantityInput";
+import Notice from "@/components/layout/Notice";
+import ProductImage from "@/components/product/ProductImage";
 import SpinWheel from "@/components/spin-wheel/SpinWheel";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -34,12 +37,12 @@ export default function CartPage() {
 
     const handleCheckout = async () => {
         if (status !== "authenticated") {
-            toast.info("Please log in to check out");
+            toast.info("Ödeme için lütfen giriş yapın");
             router.push("/signin");
             return;
         }
         if (!selectedShippingId) {
-            toast.warn("Please select a shipping method");
+            toast.warn("Lütfen bir kargo yöntemi seçin");
             return;
         }
 
@@ -51,122 +54,100 @@ export default function CartPage() {
                 shippingId: selectedShippingId,
             });
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "An error occurred during checkout. Please try again.");
+            toast.error(error instanceof Error ? error.message : "Ödeme sırasında bir hata oluştu. Lütfen tekrar deneyin.");
             setLoading(false);
         }
     };
 
-    return (
-        <section className="py-10 container max-w-screen-xl mx-auto">
+    if (cartItems.length === 0) {
+        return (
+            <Notice icon={<FiShoppingBag />} title="Sepetiniz boş" text="Eklediğiniz ürünler burada sizi bekler.">
+                <Link href="/products" className="btn btn-brand">Ürünlere göz at</Link>
+            </Notice>
+        );
+    }
 
-            {cartItems.length === 0 ? (
-                <section className="flex flex-col items-center gap-5">
-                    <FaCartArrowDown className="text-5xl" />
-                    <div className="font-bold text-2xl">Your cart is currently empty</div>
-                    <Link href={"/products"} className="text-gray text-xl">
-                        Start Shopping
-                    </Link>
-                </section>
-            ) : (
-                <section className="grid grid-cols-12 gap-5">
-                    <div className="md:col-span-8 col-span-12 md:mb-0 mb-3 flex flex-col gap-4">
-                        {cartItems.map((item) => (
-                            <div key={item.id} className="flex md:flex-row flex-col items-center md:justify-between justify-center p-4 shadow-lg rounded-lg">
-                                <img src={item.image} alt={item.name} className="w-28 h-28 object-contain rounded-md" />
-                                <div className="flex-1 px-4 md:text-left text-center">
-                                    <div className="text-xl font-thin">{item.name}</div>
-                                    <div className="text-lg mt-1">{formatPrice(item.price)}</div>
+    const rows = [
+        ["Ara toplam", formatPrice(subtotal)],
+        ...(discountAmount > 0 ? [["İndirim", `-${formatPrice(discountAmount)}`]] : []),
+        ["Vergi", formatPrice(taxAmount)],
+        ["Kargo", selectedShippingId ? formatPrice(shipping) : "Yöntem seçin"],
+    ];
+
+    return (
+        <section className="shell py-10 md:py-14">
+            <div className="flex items-end justify-between gap-4 mb-8">
+                <h1 className="heading text-3xl md:text-5xl">Sepetim</h1>
+                <button onClick={() => dispatch(clearCart())} className="text-muted underline underline-offset-4 hover:text-ink py-2">Sepeti boşalt</button>
+            </div>
+
+            <div className="grid lg:grid-cols-[1fr_380px] gap-10 items-start">
+                <ul className="border-t border-line">
+                    {cartItems.map((item) => (
+                        <li key={item.id} className="flex gap-4 md:gap-6 py-6 border-b border-line">
+                            <Link href={`/products/${item.id}`} className="shrink-0">
+                                <ProductImage src={item.image} alt={item.name} className="w-24 h-24 md:w-32 md:h-32 rounded-xl" />
+                            </Link>
+                            <div className="flex-1 min-w-0 flex flex-col">
+                                <div className="flex flex-wrap justify-between gap-x-6">
+                                    <Link href={`/products/${item.id}`} className="text-lg font-semibold break-words min-w-0 hover:underline">{item.name}</Link>
+                                    <span className="text-lg font-bold tabular-nums">{formatPrice(item.price * item.quantity)}</span>
+                                </div>
+                                {item.quantity > 1 && <div className="text-sm text-muted">Adet fiyatı {formatPrice(item.price)}</div>}
+                                <div className="flex items-center justify-between gap-4 mt-auto pt-4">
+                                    <QuantityInput
+                                        name={item.name}
+                                        value={item.quantity}
+                                        onDecrease={() => dispatch(decreaseQuantity(item.id))}
+                                        onIncrease={() => dispatch(increaseQuantity(item.id))}
+                                    />
                                     <button
                                         onClick={() => dispatch(removeFromCart(item.id))}
-                                        className="bg-red-500 text-white px-3 py-2 my-2 rounded-lg cursor-pointer"
-                                        aria-label={`Remove ${item.name} from cart`}
+                                        className="grid place-items-center w-11 h-11 rounded-lg text-xl text-muted hover:text-brand hover:bg-surface"
+                                        aria-label={`${item.name} ürününü sepetten çıkar`}
                                     >
-                                        <FaRegTrashAlt />
-                                    </button>
-                                </div>
-                                <div className="flex items-center gap-2 md:mr-3 mr-0">
-                                    <button
-                                        onClick={() => dispatch(decreaseQuantity(item.id))}
-                                        className="bg-gray-300 px-3 py-1 rounded cursor-pointer"
-                                        aria-label={`Decrease quantity of ${item.name}`}
-                                    >
-                                        -
-                                    </button>
-                                    <div className="text-lg font-semibold w-6 text-center">{item.quantity}</div>
-                                    <button
-                                        onClick={() => dispatch(increaseQuantity(item.id))}
-                                        className="bg-gray-300 px-3 py-1 rounded cursor-pointer"
-                                        aria-label={`Increase quantity of ${item.name}`}
-                                    >
-                                        +
+                                        <FiTrash2 aria-hidden />
                                     </button>
                                 </div>
                             </div>
-                        ))}
-                    </div>
+                        </li>
+                    ))}
+                </ul>
 
-
-                    <div className="md:col-span-4 col-span-12 p-5 bg-white rounded-lg shadow-lg flex flex-col gap-3">
-                        <div className="text-xl font-bold mb-3">Order Summary</div>
-                        {ready && settings.coupons.length > 0 && <SpinWheel />}
+                <div className="bg-surface rounded-2xl p-6 flex flex-col gap-4 lg:sticky lg:top-24">
+                    <h2 className="text-xl font-semibold">Sipariş özeti</h2>
+                    {ready && settings.coupons.length > 0 && <SpinWheel />}
+                    <div>
+                        <label htmlFor="shippingMethod" className="block font-medium mb-1.5">Kargo yöntemi</label>
                         <select
                             id="shippingMethod"
-                            aria-label="Shipping method"
-                            className="w-full border border-gray-300 rounded p-2 cursor-pointer"
+                            className="field"
                             value={selectedShippingId ?? ""}
                             onChange={(e) => dispatch(selectShippingOption(e.target.value))}
                         >
-                            <option value="" disabled>
-                                Select a shipping method
-                            </option>
+                            <option value="" disabled>Kargo yöntemi seçin</option>
                             {settings.shippingOptions.map((option) => (
-                                <option key={option.id} value={option.id}>
-                                    {option.name} - ${option.price.toFixed(2)}
-                                </option>
+                                <option key={option.id} value={option.id}>{option.name} - {formatPrice(option.price)}</option>
                             ))}
                         </select>
-                        <div className="flex justify-between">
-                            <span>Subtotal:</span>
-                            <span>{formatPrice(subtotal)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span>Discount:</span>
-                            <span>
-                                -{formatPrice(discountAmount)}
-                            </span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span>Tax:</span>
-                            <span>{formatPrice(taxAmount)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span>Shipping:</span>
-                            <span>{formatPrice(shipping)}</span>
-                        </div>
-                        <hr />
-                        <div className="flex justify-between text-lg font-bold">
-                            <span>Total:</span>
-                            <span>{formatPrice(total)}</span>
-                        </div>
-                        <button 
-                            onClick={handleCheckout}
-                            disabled={loading || !ready || total <= 0}
-                            className="mt-4 bg-green-500 text-white py-3 rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:bg-green-600"
-                        >
-                            {loading ? 'Processing...' : 'Proceed to Checkout'}
-                        </button>
-                        {cartItems.length > 0 && (
-                            <button
-                                onClick={() => dispatch(clearCart())}
-                                className="cursor-pointer bg-gray-700 text-white px-8 py-3 rounded-lg"
-                            >
-                                Clear Cart
-                            </button>
-                        )}
                     </div>
-                </section>
-            )}
-
+                    <dl className="flex flex-col gap-2 tabular-nums">
+                        {rows.map(([label, value]) => (
+                            <div key={label} className="flex justify-between gap-4">
+                                <dt className="text-muted">{label}</dt>
+                                <dd>{value}</dd>
+                            </div>
+                        ))}
+                        <div className="flex justify-between gap-4 text-xl font-bold border-t border-line pt-4 mt-2">
+                            <dt>Toplam</dt>
+                            <dd>{formatPrice(total)}</dd>
+                        </div>
+                    </dl>
+                    <button onClick={handleCheckout} disabled={loading || !ready || total <= 0} className="btn btn-brand text-lg">
+                        {loading ? "İşleniyor..." : "Ödemeye geç"}
+                    </button>
+                </div>
+            </div>
         </section>
     );
 }

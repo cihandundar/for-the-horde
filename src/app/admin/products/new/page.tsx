@@ -10,7 +10,7 @@ export default async function NewProductsPage() {
 
     return (
         <>
-            <PageHeader title="New product" />
+            <PageHeader title="Yeni ürün" backHref="/admin/products" />
             <ResourceForm resource="products" fields={await productFields()} />
         </>
     )

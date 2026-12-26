@@ -1,8 +1,7 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import React from 'react'
-import { DeleteButton } from '@/components/admin/RowActions'
-import { PageHeader, Pager, Search, Table } from '@/components/admin/ui'
+import { DeleteButton, EditLink } from '@/components/admin/RowActions'
+import { PageHeader, Pager, RowEnd, Search, Table, Thumb } from '@/components/admin/ui'
 import { getAdmin } from '@/lib/admin'
 import { contains, pageCount, readListParams, type SearchParams } from '@/lib/admin-list'
 import prismadb from '@/lib/prismadb'
@@ -17,25 +16,28 @@ export default async function AdminBrandsPage({ searchParams }: { searchParams: 
         prismadb.brands.count({ where }),
     ])
 
+    // Products store the name, not the id.
+    const groups = await prismadb.products.groupBy({ by: ['brand'], where: { brand: { in: records.map((record) => record.name) } }, _count: true })
+    const productCounts = new Map(groups.map((group) => [group.brand, group._count]))
+
     return (
         <>
-            <PageHeader title="Brands" newHref="/admin/brands/new" />
-            <Search placeholder="Name" value={q} />
-            <Table columns={['', 'Name', '']} empty={records.length === 0}>
+            <PageHeader title="Markalar" newHref="/admin/brands/new" />
+            <div className="mb-5"><Search placeholder="Marka ara" value={q} /></div>
+            <Table columns={['', 'Marka', 'Ürün sayısı', '']} empty={records.length === 0}>
                 {records.map((record) => (
                     <tr key={record.id}>
-                        <td><img src={record.logoUrl} alt="" className="w-12 h-12 object-contain" /></td>
+                        <td className="w-20"><Thumb src={record.logoUrl} /></td>
                         <td className="font-medium">{record.name}</td>
-                        <td>
-                            <div className="flex gap-3">
-                                <Link href={`/admin/brands/${record.id}`} className="text-blue-600 hover:underline">Edit</Link>
-                                <DeleteButton path={`brands/${record.id}`} name={record.name} />
-                            </div>
-                        </td>
+                        <td className="tabular-nums text-muted">{productCounts.get(record.name) ?? 0}</td>
+                        <RowEnd>
+                            <EditLink href={`/admin/brands/${record.id}`} name={record.name} />
+                            <DeleteButton path={`brands/${record.id}`} name={record.name} />
+                        </RowEnd>
                     </tr>
                 ))}
             </Table>
-            <Pager page={page} totalPages={pageCount(total)} q={q} />
+            <Pager page={page} totalPages={pageCount(total)} params={{ q }} />
         </>
     )
 }

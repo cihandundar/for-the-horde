@@ -44,13 +44,13 @@ const cartSlice = createSlice({
             const existingItem = state.items.find((item) => item.id === action.payload.id);
             if (existingItem) {
                 existingItem.quantity += action.payload.quantity;
-                toast.info(`${action.payload.name} quantity increased!`, {
+                toast.info(`${action.payload.name} adedi artırıldı`, {
                     position: "top-right",
                     autoClose: 2000,
                 });
             } else {
                 state.items.push(action.payload);
-                toast.success(`${action.payload.name} added to cart!`, {
+                toast.success(`${action.payload.name} sepete eklendi`, {
                     position: "top-right",
                     autoClose: 2000,
                 });
@@ -60,7 +60,7 @@ const cartSlice = createSlice({
             const removedItem = state.items.find((item) => item.id === action.payload);
             state.items = state.items.filter((item) => item.id !== action.payload);
             if (removedItem) {
-                toast.error(`${removedItem.name} removed from cart!`, {
+                toast.error(`${removedItem.name} sepetten çıkarıldı`, {
                     position: "top-right",
                     autoClose: 2000,
                 });
@@ -70,7 +70,7 @@ const cartSlice = createSlice({
             state.items = [];
             state.discount = 0;
             state.couponCode = null;
-            toast.error("Cart has been cleared!", {
+            toast.error("Sepet boşaltıldı", {
                 position: "top-right",
                 autoClose: 2000,
             });
@@ -105,12 +105,12 @@ const cartSlice = createSlice({
             if (percent) {
                 state.discount = percent;
                 state.couponCode = code;
-                toast.success(`Coupon applied: ${code} - ${percent}% off!`, {
+                toast.success(`${code} kuponu uygulandı: %${percent} indirim`, {
                     position: "top-right",
                     autoClose: 2500,
                 });
             } else {
-                toast.warn("Invalid coupon code!", {
+                toast.warn("Geçersiz kupon kodu", {
                     position: "top-right",
                     autoClose: 2500,
                 });

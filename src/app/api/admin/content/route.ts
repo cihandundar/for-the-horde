@@ -8,13 +8,13 @@ import { CONTENT_ID } from "@/lib/site-content";
 
 function list(value: unknown, label: string, max: number): Body[] {
     if (!Array.isArray(value) || value.length > max || value.some((item) => !item || typeof item !== "object")) {
-        throw new AdminError(`${label}: at most ${max} entries`);
+        throw new AdminError(`${label}: en fazla ${max} kayıt olabilir`);
     }
     return value;
 }
 
 function object(value: unknown, label: string): Body {
-    if (!value || typeof value !== "object" || Array.isArray(value)) throw new AdminError(`Invalid ${label}`);
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new AdminError(`Geçersiz ${label}`);
     return value as Body;
 }
 
@@ -22,47 +22,56 @@ const optional = <T>(value: unknown, parse: () => T): T | "" => (value === "" ||
 
 function parseContent(body: Body): SiteContent {
     const footer = object(body.footer, "footer");
-    const socials = object(footer.socials, "social links");
-    const mapUrl = optional(footer.mapUrl, () => link(footer.mapUrl, "Map address"));
+    const socials = object(footer.socials, "sosyal medya");
+    const mapUrl = optional(footer.mapUrl, () => link(footer.mapUrl, "Harita adresi"));
     if (mapUrl && !mapUrl.startsWith("https://www.google.com/maps/embed")) {
-        throw new AdminError("Map address must start with https://www.google.com/maps/embed");
+        throw new AdminError("Harita adresi şununla başlamalı: https://www.google.com/maps/embed");
     }
 
+    const hero = object(body.hero, "hero");
+
     return {
+        announcement: optional(body.announcement, () => text(body, "announcement", "Duyuru", 200)),
+        hero: {
+            title: text(hero, "title", "Giriş başlığı", 100),
+            text: text(hero, "text", "Giriş metni", 300),
+            buttonText: optional(hero.buttonText, () => text(hero, "buttonText", "Buton yazısı", 40)),
+            buttonLink: link(hero.buttonLink, "Buton linki"),
+        },
         heroSlides: list(body.heroSlides, "Slider", 20).map((slide) => ({
-            image: imageUrl(slide.image, "Slide image"),
-            link: link(slide.link, "Slide link"),
+            image: imageUrl(slide.image, "Slayt görseli"),
+            link: link(slide.link, "Slayt linki"),
         })),
-        about: list(body.about, "About sections", 20).map((section) => ({
-            title: optional(section.title, () => text(section, "title", "About title")),
-            text: text(section, "text", "About text", 10_000),
-            image: optional(section.image, () => imageUrl(section.image, "About image")),
+        about: list(body.about, "Hakkımızda bölümleri", 20).map((section) => ({
+            title: optional(section.title, () => text(section, "title", "Hakkımızda başlığı")),
+            text: text(section, "text", "Hakkımızda metni", 10_000),
+            image: optional(section.image, () => imageUrl(section.image, "Hakkımızda görseli")),
         })),
-        faq: list(body.faq, "FAQ", 50).map((item) => ({
-            question: text(item, "question", "Question", 300),
-            answer: text(item, "answer", "Answer", 3000),
+        faq: list(body.faq, "SSS", 50).map((item) => ({
+            question: text(item, "question", "Soru", 300),
+            answer: text(item, "answer", "Cevap", 3000),
         })),
         footer: {
-            description: text(footer, "description", "Footer description", 500),
+            description: text(footer, "description", "Alt bilgi açıklaması", 500),
             mapUrl,
             socials: Object.fromEntries(SOCIAL_NETWORKS.map((network) => [
                 network,
                 optional(socials[network], () => {
-                    const url = link(socials[network], `${network} address`);
-                    if (!url.startsWith("https://")) throw new AdminError(`${network} address must start with https://`);
+                    const url = link(socials[network], `${network} adresi`);
+                    if (!url.startsWith("https://")) throw new AdminError(`${network} adresi https:// ile başlamalı`);
                     return url;
                 }),
             ])) as SiteContent["footer"]["socials"],
-            columns: list(footer.columns, "Footer columns", 5).map((column) => ({
-                title: text(column, "title", "Footer column title", 50),
-                links: list(column.links, "Footer links", 15).map((item) => ({
-                    label: text(item, "label", "Footer link name", 80),
-                    href: link(item.href, "Footer link address"),
+            columns: list(footer.columns, "Alt bilgi sütunları", 5).map((column) => ({
+                title: text(column, "title", "Alt bilgi sütun başlığı", 50),
+                links: list(column.links, "Alt bilgi linkleri", 15).map((item) => ({
+                    label: text(item, "label", "Alt bilgi link adı", 80),
+                    href: link(item.href, "Alt bilgi link adresi"),
                 })),
             })),
         },
-        privacy: optional(body.privacy, () => text(body, "privacy", "Privacy Policy", 100_000)),
-        terms: optional(body.terms, () => text(body, "terms", "Terms of Service", 100_000)),
+        privacy: optional(body.privacy, () => text(body, "privacy", "Gizlilik Politikası", 100_000)),
+        terms: optional(body.terms, () => text(body, "terms", "Kullanım Koşulları", 100_000)),
     };
 }
 

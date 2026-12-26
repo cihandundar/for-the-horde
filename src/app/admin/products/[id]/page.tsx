@@ -15,7 +15,7 @@ export default async function EditProductsPage({ params }: { params: Promise<{ i
 
     return (
         <>
-            <PageHeader title="Edit product" />
+            <PageHeader title="Ürünü düzenle" backHref="/admin/products" />
             <ResourceForm resource="products" id={id} fields={await productFields(record)} initial={{ ...record }} />
         </>
     )

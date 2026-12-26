@@ -1,3 +1,5 @@
+import Cta from '@/components/cta/Cta'
+import OurServices from '@/components/our-services/OurServices'
 import Blogs from '@/components/blogs/Blogs'
 import Brands from '@/components/brands/Brands'
 import Hero from '@/components/hero/Hero'
@@ -7,15 +9,17 @@ import { getContent } from '@/lib/site-content'
 import React from 'react'
 
 export default async function HomePage() {
-    const { heroSlides } = await getContent()
+    const { hero, heroSlides } = await getContent()
 
     return (
         <>
-            {heroSlides.length > 0 && <Hero slides={heroSlides} />}
-            <Brands />
-            <Products />
+            <Hero hero={hero} slides={heroSlides} />
+            <OurServices />
             <PopularProducts />
+            <Products />
+            <Brands />
             <Blogs />
+            <Cta />
         </>
     )
 }

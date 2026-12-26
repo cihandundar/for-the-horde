@@ -9,7 +9,7 @@ export async function GET(
     try {
         const { id } = await params;
         const image = isObjectId(id) ? await prismadb.image.findUnique({ where: { id } }) : null;
-        if (!image) return NextResponse.json({ error: "Image not found" }, { status: 404 });
+        if (!image) return NextResponse.json({ error: "Görsel bulunamadı" }, { status: 404 });
 
         return new NextResponse(new Uint8Array(image.data), {
             headers: {

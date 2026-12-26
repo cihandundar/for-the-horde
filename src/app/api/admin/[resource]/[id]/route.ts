@@ -12,7 +12,7 @@ async function resolve({ params }: Context, action: "update" | "remove") {
     // Order ids are Stripe session ids; everything else uses Mongo ObjectIds.
     const validId = resource === "orders" ? /^\w+$/.test(id) : isObjectId(id);
     if (!Object.hasOwn(adminResources, resource) || !adminResources[resource][action] || !validId) {
-        throw new AdminError("Not found", 404);
+        throw new AdminError("Bulunamadı", 404);
     }
     return { resource: adminResources[resource], id };
 }

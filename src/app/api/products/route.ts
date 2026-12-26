@@ -15,6 +15,9 @@ export async function GET(request: NextRequest) {
         const result = await listProducts({
             page: positiveInt(params.get("page"), 1),
             limit: Math.min(positiveInt(params.get("limit"), 8), MAX_LIMIT),
+            q: params.get("q")?.trim().slice(0, 100),
+            category: params.get("category")?.slice(0, 200),
+            sort: params.get("sort") ?? undefined,
             featured: params.get("featured") === "true",
         });
         return NextResponse.json(result);

@@ -1,7 +1,6 @@
 import Breadcrumb from '@/components/breadcrumb/Breadcrumb'
 import React from 'react'
 import { notFound } from 'next/navigation'
-import { CiUser } from 'react-icons/ci'
 import { getBlogById } from '@/lib/prismadb'
 
 interface Props {
@@ -16,20 +15,14 @@ export default async function BlogDetail({ params }: Props) {
 
     return (
         <>
-            <Breadcrumb title={blog.title} />
-            <article className="py-[75px] bg-white px-4">
-                <div className="max-w-screen-md mx-auto flex flex-col gap-6">
-                    <img src={blog.imageUrl} alt={blog.title} className="w-full max-h-[400px] object-cover rounded-lg" />
-                    <div className="flex items-center gap-2 text-gray-600">
-                        <CiUser />
-                        <span>{blog.author}</span>
-                    </div>
-                    <p className="text-lg whitespace-pre-line">{blog.content}</p>
-                    <div className="flex flex-wrap gap-2">
-                        {blog.tags.map((tag) => (
-                            <span key={tag} className="bg-gray-200 rounded-lg px-3 py-2 text-sm">{tag}</span>
-                        ))}
-                    </div>
+            <Breadcrumb title={blog.title} compact />
+            <article className="shell py-10 md:py-16">
+                <div className="max-w-3xl mx-auto">
+                    <h1 className="heading !normal-case text-3xl md:text-5xl break-words">{blog.title}</h1>
+                    <p className="text-muted mt-4">Yazan: {blog.author}</p>
+                    <img src={blog.imageUrl} alt="" className="w-full aspect-[16/9] object-cover rounded-2xl bg-surface mt-8" />
+                    <p className="text-lg leading-relaxed whitespace-pre-line break-words mt-8">{blog.content}</p>
+                    {blog.tags.length > 0 && <p className="text-muted border-t border-line mt-10 pt-5">Etiketler: {blog.tags.join(', ')}</p>}
                 </div>
             </article>
         </>

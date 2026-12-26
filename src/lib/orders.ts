@@ -28,7 +28,7 @@ export async function recordPaidOrder(stripe: Stripe, checkout: Stripe.Checkout.
         .filter(({ product }) => product?.metadata?.kind !== "tax");
 
     const items = lines.map(({ line, product }) => ({
-        name: line.description ?? product?.name ?? "Product",
+        name: line.description ?? product?.name ?? "Ürün",
         image: product?.images?.[0] ?? null,
         quantity: line.quantity ?? 1,
         amount: line.amount_total / 100,

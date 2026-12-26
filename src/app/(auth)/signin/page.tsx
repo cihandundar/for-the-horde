@@ -1,5 +1,6 @@
 "use client"
 import Input from '@/components/input/Input'
+import AuthCard from '@/components/layout/AuthCard'
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation';
@@ -28,7 +29,7 @@ export default function LoginPage() {
         });
 
         if (login?.ok) {
-            toast.success('Logged in successfully')
+            toast.success('Giriş yapıldı')
             router.push("/home")
         } else if (login?.error) {
             toast.error(login.error)
@@ -38,18 +39,15 @@ export default function LoginPage() {
     }
 
     return (
-        <div className='h-screen w-full flex items-center justify-center text-center bg-gray-100'>
-            <div className="p-10 md:p-5 bg-white rounded-lg shadow-lg w-full md:w-3/4 xl:w-1/4">
-                <div className='text-4xl text-center mb-5 font-bold uppercase italic'>Login</div>
-                <form className='flex flex-col gap-4' onSubmit={login}>
-                    <Input label='Email' type='email' autoComplete='email' value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} />
-                    <Input label='Password' autoComplete='current-password' value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} type='password' />
-                    <button type="submit" className='bg-gray-900 hover:bg-gray-800 transition-all duration-200 ease-in py-3 text-white rounded-lg shadow-lg mb-3 cursor-pointer italic' disabled={loading}>Login</button>
-                </form>
-                <div className='italic'>
-                    Don&apos;t have an account? <Link href={"/signup"} className='font-bold text-gray-900'>Sign up</Link>
-                </div>
-            </div>
-        </div>
+        <AuthCard title="Giriş yap">
+            <form className="flex flex-col gap-5" onSubmit={login}>
+                <Input label='E-posta' type='email' autoComplete='email' value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} />
+                <Input label='Şifre' autoComplete='current-password' value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} type='password' />
+                <button type="submit" className="btn btn-brand mt-2" disabled={loading}>{loading ? 'Giriş yapılıyor...' : 'Giriş yap'}</button>
+            </form>
+            <p className="text-muted mt-6">
+                Hesabınız yok mu? <Link href="/signup" className="font-semibold text-ink underline underline-offset-4">Kayıt olun</Link>
+            </p>
+        </AuthCard>
     )
 }

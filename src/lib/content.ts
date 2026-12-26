@@ -24,6 +24,9 @@ export interface FooterContent {
 }
 
 export interface SiteContent {
+    /** The line above the header. Empty hides it. */
+    announcement: string;
+    hero: { title: string; text: string; buttonText: string; buttonLink: string };
     heroSlides: HeroSlide[];
     about: AboutSection[];
     faq: FaqItem[];
@@ -34,103 +37,90 @@ export interface SiteContent {
 
 /** Shown until the content is saved for the first time in the admin panel. */
 export const DEFAULT_CONTENT: SiteContent = {
+    "announcement": "Mobil hayatınızı yenileyin: en yeni akıllı telefonlar cazip fiyatlarla burada!",
+    "hero": {
+        "title": "Yeni telefonunuz burada",
+        "text": "Güvendiğiniz markalardan akıllı telefon, tablet ve aksesuarlar.",
+        "buttonText": "Ürünleri keşfedin",
+        "buttonLink": "/products"
+    },
     "heroSlides": [
         {
-            "image": "/images/hero1.jpg",
-            "link": "/products"
-        },
-        {
-            "image": "/images/hero2.jpg",
-            "link": "/products"
-        },
-        {
-            "image": "/images/hero3.jpg",
-            "link": "/products"
-        },
-        {
-            "image": "/images/hero4.jpg",
-            "link": "/products"
-        },
-        {
-            "image": "/images/hero5.jpg",
-            "link": "/products"
-        },
-        {
-            "image": "/images/hero6.jpg",
+            "image": "/images/cta-image.png",
             "link": "/products"
         }
     ],
     "about": [
         {
             "title": "",
-            "text": "Welcome to **Warcraft**, your trusted destination for the latest smartphones, mobile accessories, and unbeatable deals in mobile technology.\nAt **Warcraft**, we believe that technology should be accessible, reliable, and exciting. Founded with a passion for innovation and customer satisfaction, our mission is to empower individuals with cutting-edge mobile devices that enhance their everyday lives. Whether you are a tech enthusiast, a business professional, or someone simply looking for a reliable phone to stay connected, we’ve got the right product for you.",
+            "text": "**Warcraft**'a hoş geldiniz. En yeni akıllı telefonlar, mobil aksesuarlar ve kaçırılmayacak fırsatlar için güvenilir adresiniz.\n\n**Warcraft** olarak teknolojinin ulaşılabilir, güvenilir ve heyecan verici olması gerektiğine inanıyoruz. Yenilik tutkusu ve müşteri memnuniyeti hedefiyle kurulduk. Amacımız, günlük hayatınızı kolaylaştıran modern mobil cihazları size ulaştırmak. İster teknoloji meraklısı olun, ister iş için güçlü bir cihaz arayın, ister sadece güvenilir bir telefon isteyin, size uygun ürün bizde.",
             "image": "/images/about1.jpg"
         },
         {
-            "title": "Our Journey",
-            "text": "Since our inception, we’ve grown from a small team of tech lovers into a leading online retailer in the mobile market. Our growth is powered by a relentless commitment to quality, value, and outstanding customer service. Over the years, we’ve partnered with some of the world’s top mobile brands including Apple, Samsung, Xiaomi, OnePlus, and more — ensuring that our customers have access to the newest devices and innovations as soon as they hit the market.",
+            "title": "Yolculuğumuz",
+            "text": "Teknoloji tutkunu küçük bir ekip olarak başladık, bugün mobil pazarın önde gelen çevrimiçi mağazalarından biriyiz. Büyümemizin arkasında kaliteye, uygun fiyata ve iyi müşteri hizmetine verdiğimiz önem var. Yıllar içinde Apple, Samsung, Xiaomi, OnePlus gibi dünyanın önde gelen mobil markalarıyla çalıştık. Böylece en yeni cihazlar piyasaya çıkar çıkmaz müşterilerimize ulaşıyor.",
             "image": "/images/about2.jpg"
         },
         {
-            "title": "What We Offer",
-            "text": "**Latest Smartphones:** From flagship models to budget-friendly choices, we offer a wide range of smartphones tailored to every need and lifestyle.\n\n**Authentic Accessories:** Chargers, cases, headphones, and more — all carefully selected for performance and compatibility.\n\n**Exclusive Deals:** Regular promotions, flash sales, and seasonal offers designed to bring you the best value.\n\n**Expert Support:** Our knowledgeable team is always ready to help — whether it’s product recommendations, order inquiries, or after-sales assistance.",
+            "title": "Neler sunuyoruz",
+            "text": "**En yeni akıllı telefonlar:** Amiral gemisi modellerden bütçe dostu seçeneklere, her ihtiyaca uygun geniş bir telefon yelpazesi.\n\n**Orijinal aksesuarlar:** Performans ve uyumluluk için özenle seçilmiş şarj aletleri, kılıflar, kulaklıklar ve daha fazlası.\n\n**Özel fırsatlar:** Düzenli kampanyalar, kısa süreli indirimler ve sezon teklifleri.\n\n**Uzman desteği:** Ürün önerisi, sipariş soruları ve satış sonrası destek için ekibimiz yanınızda.",
             "image": "/images/about3.jpg"
         },
         {
-            "title": "Why Choose Us?",
-            "text": "**Trusted Quality:** Every product we sell is 100% original and thoroughly inspected for quality and performance.\n\n**Fast & Secure Shipping:** We deliver quickly and safely, right to your doorstep.\n\n**Customer-First Approach:** Your satisfaction is our top priority. We are here to ensure your shopping experience is smooth and enjoyable.\n\n**Easy Returns & Warranty:** Shop with confidence knowing that we stand behind every product we sell.",
+            "title": "Neden biz?",
+            "text": "**Güvenilir kalite:** Sattığımız her ürün %100 orijinaldir ve kalite kontrolünden geçer.\n\n**Hızlı ve güvenli kargo:** Siparişinizi hızlı ve güvenli şekilde kapınıza getiririz.\n\n**Önce müşteri:** Memnuniyetiniz önceliğimizdir. Alışverişinizin rahat ve keyifli geçmesi için çalışırız.\n\n**Kolay iade ve garanti:** Sattığımız her ürünün arkasındayız, gönül rahatlığıyla alışveriş yapın.",
             "image": ""
         },
         {
-            "title": "Our Vision",
-            "text": "To become the leading online platform for mobile technology, recognized for excellence in product curation, customer experience, and digital convenience. We envision a world where everyone has easy access to the devices they need to communicate, create, and grow.",
+            "title": "Vizyonumuz",
+            "text": "Ürün seçimi, müşteri deneyimi ve dijital kolaylıkta örnek gösterilen, mobil teknolojinin önde gelen çevrimiçi platformu olmak. Herkesin iletişim kurmak, üretmek ve gelişmek için ihtiyaç duyduğu cihazlara kolayca ulaşabildiği bir dünya hayal ediyoruz.",
             "image": ""
         }
     ],
     "faq": [
         {
-            "question": "Are the smartphones you sell brand new and original?",
-            "answer": "Yes, all the smartphones we offer are 100% brand new, sealed, and sourced directly from authorized distributors or manufacturers."
+            "question": "Sattığınız telefonlar sıfır ve orijinal mi?",
+            "answer": "Evet. Tüm telefonlarımız %100 sıfır ve kapalı kutudur, doğrudan yetkili distribütörlerden veya üreticilerden temin edilir."
         },
         {
-            "question": "Do your phones come with a warranty?",
-            "answer": "Absolutely. Every device comes with an official manufacturer warranty, typically ranging from 12 to 24 months, depending on the brand."
+            "question": "Telefonlar garantili mi?",
+            "answer": "Evet. Her cihaz, markaya göre genellikle 12 ile 24 ay arasında değişen resmi üretici garantisiyle gelir."
         },
         {
-            "question": "Do you ship internationally?",
-            "answer": "Yes, we offer international shipping to many countries. Shipping costs and delivery times vary depending on the destination."
+            "question": "Yurt dışına gönderim yapıyor musunuz?",
+            "answer": "Evet, birçok ülkeye gönderim yapıyoruz. Kargo ücreti ve teslimat süresi ülkeye göre değişir."
         },
         {
-            "question": "How long does it take to receive my order?",
-            "answer": "Orders are usually processed within 24 hours and delivered within 3–7 business days, depending on your location."
+            "question": "Siparişim ne kadar sürede gelir?",
+            "answer": "Siparişler genellikle 24 saat içinde hazırlanır ve bulunduğunuz yere göre 3-7 iş günü içinde teslim edilir."
         },
         {
-            "question": "Can I return or exchange a phone if I’m not satisfied?",
-            "answer": "Yes, we offer a 14-day return and exchange policy, as long as the product is unused and in its original packaging."
+            "question": "Memnun kalmazsam telefonu iade edebilir veya değiştirebilir miyim?",
+            "answer": "Evet. Ürün kullanılmamış ve orijinal kutusunda olduğu sürece 14 gün içinde iade edebilir veya değiştirebilirsiniz."
         },
         {
-            "question": "Are your prices inclusive of taxes?",
-            "answer": "Prices displayed do not include taxes or customs duties. Any applicable charges will be calculated at checkout or upon delivery, based on your location."
+            "question": "Fiyatlara vergi dahil mi?",
+            "answer": "Gösterilen fiyatlara vergiler ve gümrük ücretleri dahil değildir. Varsa ek ücretler ödeme sırasında veya teslimatta bulunduğunuz yere göre hesaplanır."
         },
         {
-            "question": "Can I pay in installments?",
-            "answer": "Yes, we support installment payments through select payment providers during checkout, depending on your country and eligibility."
+            "question": "Taksitle ödeme yapabilir miyim?",
+            "answer": "Evet. Ülkenize ve uygunluk durumunuza göre, ödeme sırasında seçili ödeme sağlayıcılarıyla taksit yapılabilir."
         },
         {
-            "question": "Do you sell refurbished phones?",
-            "answer": "We specialize in brand new devices, but we occasionally offer certified refurbished phones with detailed condition descriptions."
+            "question": "Yenilenmiş telefon satıyor musunuz?",
+            "answer": "Ağırlıklı olarak sıfır cihaz satıyoruz. Zaman zaman, durumu ayrıntılı olarak açıklanan sertifikalı yenilenmiş telefonlar da sunuyoruz."
         },
         {
-            "question": "How can I track my order?",
-            "answer": "Once your order is shipped, you will receive a tracking number via email or SMS to follow the delivery progress."
+            "question": "Siparişimi nasıl takip ederim?",
+            "answer": "Siparişiniz kargoya verildiğinde, teslimatı izleyebilmeniz için e-posta veya SMS ile bir takip numarası gönderilir."
         },
         {
-            "question": "Is it safe to shop on your website?",
-            "answer": "Yes, our website uses secure encryption and trusted payment gateways to ensure your personal and payment information is protected."
+            "question": "Sitenizden alışveriş yapmak güvenli mi?",
+            "answer": "Evet. Kişisel bilgileriniz ve ödeme bilgileriniz güvenli şifreleme ve güvenilir ödeme altyapısıyla korunur."
         }
     ],
     "footer": {
-        "description": "Warcraft - Your trusted partner in smartphones, accessories and tech gadgets.",
+        "description": "Warcraft: akıllı telefon, aksesuar ve teknoloji ürünlerinde güvenilir adresiniz.",
         "mapUrl": "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3005.2923866964675!2d-117.76699!3d33.658297!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80dcde82907fe8bb%3A0xcb7104743d635730!2sBlizzard%20Entertainment!5e1!3m2!1str!2sus!4v1751053897312!5m2!1str!2sus",
         "socials": {
             "facebook": "",
@@ -140,56 +130,48 @@ export const DEFAULT_CONTENT: SiteContent = {
         },
         "columns": [
             {
-                "title": "Shop",
+                "title": "Alışveriş",
                 "links": [
                     {
-                        "label": "Smartphones",
+                        "label": "Tüm ürünler",
                         "href": "/products"
                     },
                     {
-                        "label": "Accessories",
-                        "href": "/products"
+                        "label": "En uygun fiyatlar",
+                        "href": "/products?sort=price-asc"
                     },
                     {
-                        "label": "Tablets",
-                        "href": "/products"
-                    },
-                    {
-                        "label": "Deals",
-                        "href": "/products"
+                        "label": "Sepetim",
+                        "href": "/cart"
                     }
                 ]
             },
             {
-                "title": "Support",
+                "title": "Destek",
                 "links": [
                     {
-                        "label": "FAQ",
+                        "label": "Sıkça sorulan sorular",
                         "href": "/#faq"
                     },
                     {
-                        "label": "Shipping & Returns",
-                        "href": "/#faq"
+                        "label": "İletişim",
+                        "href": "/contact-us"
                     },
                     {
-                        "label": "Warranty Policy",
-                        "href": "/#faq"
-                    },
-                    {
-                        "label": "Track My Order",
+                        "label": "Siparişlerim",
                         "href": "/profile"
                     }
                 ]
             },
             {
-                "title": "Company",
+                "title": "Kurumsal",
                 "links": [
                     {
-                        "label": "About Us",
+                        "label": "Hakkımızda",
                         "href": "/about-us"
                     },
                     {
-                        "label": "Blog / News",
+                        "label": "Blog",
                         "href": "/blog"
                     }
                 ]

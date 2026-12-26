@@ -10,9 +10,9 @@ export default async function TermsPage() {
 
     return (
         <>
-            <Breadcrumb title="Terms of Service" />
-            <section className="py-[75px] px-4 bg-white">
-                <RichText text={terms} className="max-w-screen-md mx-auto text-lg" />
+            <Breadcrumb title="Kullanım Koşulları" />
+            <section className="shell section">
+                <RichText text={terms} className="max-w-[70ch] text-lg" />
             </section>
         </>
     )

@@ -15,7 +15,7 @@ export async function startCheckout(order: CheckoutRequest): Promise<void> {
   const data = await response.json().catch(() => null);
 
   if (!response.ok || !data?.url) {
-    throw new Error(data?.error || 'Failed to create payment session');
+    throw new Error(data?.error || 'Ödeme başlatılamadı');
   }
 
   window.location.assign(data.url);

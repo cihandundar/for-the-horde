@@ -7,9 +7,9 @@ export async function adminRequest(path: string, method: string, body?: unknown)
         body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
     })
     const data = await response.json().catch(() => null)
-    if (!response.ok) throw new Error(data?.error || 'Request failed')
+    if (!response.ok) throw new Error(data?.error || 'İstek başarısız oldu')
     return data
 }
 
 export const errorMessage = (error: unknown) =>
-    error instanceof Error ? error.message : 'Something went wrong'
+    error instanceof Error ? error.message : 'Bir sorun oluştu'

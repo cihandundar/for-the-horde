@@ -28,31 +28,31 @@ const favoriteSlice = createSlice({
             const existingProduct = state.favorites.find(product => product.id === action.payload.id);
             if (!existingProduct) {
                 state.favorites.push(action.payload);
-                toast.success(`${action.payload.name} added to favorites`);
+                toast.success(`${action.payload.name} favorilere eklendi`);
             } else {
-                toast.info(`${action.payload.name} is already in favorites`);
+                toast.info(`${action.payload.name} zaten favorilerde`);
             }
         },
         removeFromFavorites: (state, action: PayloadAction<string>) => {
             const removed = state.favorites.find(product => product.id === action.payload);
             state.favorites = state.favorites.filter(product => product.id !== action.payload);
             if (removed) {
-                toast.error(`${removed.name} removed from favorites`);
+                toast.error(`${removed.name} favorilerden çıkarıldı`);
             }
         },
         toggleFavorite: (state, action: PayloadAction<FavoriteProduct>) => {
             const existingProduct = state.favorites.find(product => product.id === action.payload.id);
             if (existingProduct) {
                 state.favorites = state.favorites.filter(product => product.id !== action.payload.id);
-                toast.error(`${action.payload.name} removed from favorites`);
+                toast.error(`${action.payload.name} favorilerden çıkarıldı`);
             } else {
                 state.favorites.push(action.payload);
-                toast.success(`${action.payload.name} added to favorites`);
+                toast.success(`${action.payload.name} favorilere eklendi`);
             }
         },
         clearFavorites: (state) => {
             state.favorites = [];
-            toast.info("All favorites have been cleared");
+            toast.info("Tüm favoriler temizlendi");
         },
         setFavorites: (state, action: PayloadAction<FavoriteProduct[]>) => {
             state.favorites = action.payload;

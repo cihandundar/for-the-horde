@@ -1,49 +1,62 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { usePathname } from "next/navigation";
-import LogoutButton from "../logout/LogoutButton";
+import React, { useEffect, useState } from "react";
+import { FiMenu, FiSearch, FiShoppingBag, FiUser, FiX } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
-import { FaCartArrowDown } from "react-icons/fa";
-
-type Route = {
-    name: string;
-    href: string;
-    isVisible: boolean;
-};
+import LogoutButton from "../logout/LogoutButton";
 
 const PAGE_TITLES: Record<string, string> = {
-    "/": "Home",
-    "/home": "Home",
-    "/about-us": "About Us",
+    "/": "Ana sayfa",
+    "/home": "Ana sayfa",
+    "/about-us": "Hakkımızda",
     "/blog": "Blog",
-    "/contact-us": "Contact",
-    "/products": "Products",
-    "/profile": "Profile",
-    "/cart": "Cart",
+    "/contact-us": "İletişim",
+    "/products": "Ürünler",
+    "/profile": "Profilim",
+    "/cart": "Sepetim",
+    "/signin": "Giriş yap",
+    "/signup": "Kayıt ol",
 };
+
+function SearchForm({ onDone }: { onDone?: () => void }) {
+    const router = useRouter();
+
+    const submit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+        router.push(q ? `/products?${new URLSearchParams({ q })}` : "/products");
+        onDone?.();
+    };
+
+    return (
+        <form onSubmit={submit} role="search" className="relative w-full">
+            <FiSearch aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+            <input name="q" type="search" placeholder="Ürün ara" aria-label="Ürün ara" className="field !pl-10" />
+        </form>
+    );
+}
 
 const Navbar = (): React.ReactElement => {
     const { data: session } = useSession();
     const pathname = usePathname();
-    const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const cartCount = useSelector((state: RootState) => state.cart.items.reduce((sum, item) => sum + item.quantity, 0));
 
-    const cartItems = useSelector((state: RootState) => state.cart.items);
-    const cartCount = cartItems.filter(item => item.quantity > 0).length;
-
-    const routes: Route[] = [
-        { name: "Home", href: session ? "/home" : "/", isVisible: true },
-        { name: "About Us", href: "/about-us", isVisible: true },
-        { name: "Blog", href: "/blog", isVisible: true },
-        { name: "Contact", href: "/contact-us", isVisible: true },
-        { name: "Products", href: "/products", isVisible: true },
-        { name: "Profile", href: "/profile", isVisible: !!session },
-        { name: "Admin", href: "/admin", isVisible: session?.user?.role === "admin" },
+    const home = session ? "/home" : "/";
+    const routes = [
+        { name: "Ana sayfa", href: home },
+        { name: "Ürünler", href: "/products" },
+        { name: "Blog", href: "/blog" },
+        { name: "Hakkımızda", href: "/about-us" },
+        { name: "İletişim", href: "/contact-us" },
+        ...(session?.user?.role === "admin" ? [{ name: "Panel", href: "/admin" }] : []),
     ];
+    const isCurrent = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
     useEffect(() => {
         document.body.style.overflow = isMenuOpen ? "hidden" : "";
@@ -57,198 +70,94 @@ const Navbar = (): React.ReactElement => {
         document.title = title ? `${title} | Warcraft` : "Warcraft";
     }, [pathname]);
 
+    const closeMenu = () => setIsMenuOpen(false);
+    const iconButton = "relative grid place-items-center w-11 h-11 rounded-lg text-xl hover:bg-ink-soft";
+
     return (
-        <>
-            {session && (
-                <div className="bg-black py-3 text-center">
-                    <div className="container max-w-screen-xl mx-auto">
-                        <div className="text-white flex items-center justify-center italic font-thin">
-                            <Image
-                                className="mr-2"
-                                src="/images/banner-icon.png"
-                                alt="BannerIcon"
-                                width={32}
-                                height={32}
-                            />
-                            Upgrade Your Mobile Life — Shop the Latest Smartphones at Unbeatable Prices!
-                        </div>
+        <header className="sticky top-0 z-30 bg-ink text-white border-b border-white/15">
+            <div className="shell flex items-center gap-2 lg:gap-8 h-[72px]">
+                <Link href={home} className="flex items-center gap-2 sm:gap-3 shrink-0" onClick={closeMenu}>
+                    <Image src="/images/logo-gold.png" alt="" width={52} height={52} priority className="w-11 h-11 sm:w-13 sm:h-13" />
+                    <span className="heading text-lg sm:text-2xl text-gold">Warcraft</span>
+                </Link>
+
+                <nav aria-label="Ana menü" className="hidden lg:block">
+                    <ul className="flex gap-6">
+                        {routes.map((route) => (
+                            <li key={route.name}>
+                                <Link
+                                    href={route.href}
+                                    aria-current={isCurrent(route.href) ? "page" : undefined}
+                                    className={`block py-2 font-medium border-b-2 whitespace-nowrap ${isCurrent(route.href) ? "border-gold text-gold" : "border-transparent hover:border-white/40"}`}
+                                >
+                                    {route.name}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+
+                <div className="ml-auto flex items-center sm:gap-1">
+                    <div className="hidden xl:block w-52 mr-2"><SearchForm /></div>
+                    <Link href="/products" aria-label="Ürün ara" className={`${iconButton} hidden lg:grid xl:hidden`}><FiSearch aria-hidden /></Link>
+                    {session && <Link href="/profile" aria-label="Profilim" className={iconButton}><FiUser aria-hidden /></Link>}
+                    <Link href="/cart" aria-label={`Sepet, ${cartCount} ürün`} className={iconButton}>
+                        <FiShoppingBag aria-hidden />
+                        {cartCount > 0 && (
+                            <span className="absolute top-0.5 right-0 min-w-5 h-5 px-1 grid place-items-center rounded-full bg-gold text-ink text-xs font-bold tabular-nums">
+                                {cartCount}
+                            </span>
+                        )}
+                    </Link>
+                    <div className="hidden lg:flex items-center gap-2 ml-2">
+                        {session ? <LogoutButton /> : (
+                            <>
+                                <Link href="/signin" className="btn border border-white/30 hover:border-white !px-5 whitespace-nowrap">Giriş yap</Link>
+                                <Link href="/signup" className="btn btn-brand !px-5 whitespace-nowrap">Kayıt ol</Link>
+                            </>
+                        )}
+                    </div>
+                    <button
+                        className={`${iconButton} lg:hidden`}
+                        aria-label={isMenuOpen ? "Menüyü kapat" : "Menüyü aç"}
+                        aria-expanded={isMenuOpen}
+                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                    >
+                        {isMenuOpen ? <FiX aria-hidden /> : <FiMenu aria-hidden />}
+                    </button>
+                </div>
+            </div>
+
+            {isMenuOpen && (
+                <div className="lg:hidden absolute inset-x-0 top-full h-[calc(100dvh-72px)] overflow-y-auto bg-ink border-t border-white/15">
+                    <div className="shell py-6 flex flex-col gap-6">
+                        <SearchForm onDone={closeMenu} />
+                        <nav aria-label="Ana menü">
+                            <ul>
+                                {routes.map((route) => (
+                                    <li key={route.name} className="border-b border-white/15">
+                                        <Link
+                                            href={route.href}
+                                            onClick={closeMenu}
+                                            aria-current={isCurrent(route.href) ? "page" : undefined}
+                                            className={`heading block py-4 text-2xl ${isCurrent(route.href) ? "text-gold" : ""}`}
+                                        >
+                                            {route.name}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
+                        {session ? <LogoutButton /> : (
+                            <div className="grid grid-cols-2 gap-3">
+                                <Link href="/signin" onClick={closeMenu} className="btn border border-white/30">Giriş yap</Link>
+                                <Link href="/signup" onClick={closeMenu} className="btn btn-brand">Kayıt ol</Link>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}
-
-            <header className="shadow-lg py-3 bg-gray-100 sticky top-0 z-10">
-                <div className="container max-w-screen-xl mx-auto md:px-0 px-4">
-                    <div className="flex justify-between items-center">
-                        <Link href={session ? "/home" : "/"}>
-                            <Image
-                                src="/images/logo.png"
-                                alt="Logo"
-                                width={75}
-                                height={75}
-                            />
-                        </Link>
-
-                        <div className="flex items-center gap-3">
-                            {session && (
-                                <Link href="/cart" className="relative block md:hidden">
-                                    <FaCartArrowDown className="text-3xl" />
-                                    {cartCount > 0 && (
-                                        <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">
-                                            {cartCount}
-                                        </span>
-                                    )}
-                                </Link>
-                            )}
-
-                            <button
-                                className="md:hidden p-2"
-                                aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-                                aria-expanded={isMenuOpen}
-                                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            >
-                                <svg
-                                    className="w-6 h-6"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    {isMenuOpen ? (
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth={2}
-                                            d="M6 18L18 6M6 6l12 12"
-                                        />
-                                    ) : (
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth={2}
-                                            d="M4 6h16M4 12h16M4 18h16"
-                                        />
-                                    )}
-                                </svg>
-                            </button>
-                        </div>
-
-                        {/* DESKTOP NAVIGATION */}
-                        <nav className="hidden md:flex justify-between items-center w-full">
-                            <ul className="flex gap-6 items-center mx-auto">
-                                {routes
-                                    .filter((route) => route.isVisible)
-                                    .map((route) => (
-                                        <li key={route.name}>
-                                            <Link
-                                                href={route.href}
-                                                className={`relative italic pb-1 transition-all duration-300 
-                                                before:absolute before:left-0 before:right-0 before:-bottom-0.5 
-                                                before:h-[2px] before:bg-black before:scale-x-0 
-                                                hover:before:scale-x-100 before:transition-transform before:origin-left 
-                                                ${pathname === route.href ? "before:scale-x-100" : ""}`}
-                                            >
-                                                {route.name}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                {session && (
-                                    <li>
-                                        <Link href="/cart" className="relative italic">
-                                            Cart
-                                            {cartCount > 0 && (
-                                                <span className="ml-1 text-blue-600 font-bold">
-                                                    ({cartCount})
-                                                </span>
-                                            )}
-                                        </Link>
-                                    </li>
-                                )}
-                            </ul>
-
-                            <ul className="flex gap-4 items-center">
-                                {!session && (
-                                    <>
-                                        <li>
-                                            <Link
-                                                href="/signin"
-                                                className={`italic bg-gray-900 py-3 px-10 rounded-lg text-white shadow-xl cursor-pointer`}
-                                            >
-                                                Login
-                                            </Link>
-                                        </li>
-                                        <li>
-                                            <Link
-                                                href="/signup"
-                                                className={`italic bg-gray-900 py-3 px-10 rounded-lg text-white shadow-xl cursor-pointer`}
-                                            >
-                                                Register
-                                            </Link>
-                                        </li>
-                                    </>
-                                )}
-                                {session && (
-                                    <li>
-                                        <LogoutButton />
-                                    </li>
-                                )}
-                            </ul>
-                        </nav>
-                    </div>
-
-                    {/* MOBILE NAVIGATION */}
-                    <nav
-                        className={`md:hidden absolute left-0 right-0 bg-gray-100 shadow-lg transition-all duration-300 ease-in-out ${isMenuOpen ? "max-h-96 opacity-100" : "hidden"
-                            }`}
-                    >
-                        <div className="container max-w-screen-xl mx-auto p-4">
-                            <ul className="flex flex-col gap-4 py-4">
-                                {routes
-                                    .filter((route) => route.isVisible)
-                                    .map((route) => (
-                                        <li key={route.name}>
-                                            <Link
-                                                href={route.href}
-                                                className={`block italic ${pathname === route.href ? "font-bold" : ""}`}
-                                                onClick={() => setIsMenuOpen(false)}
-                                            >
-                                                {route.name}
-                                            </Link>
-                                        </li>
-                                    ))}
-                            </ul>
-                            <ul className="flex flex-col gap-4">
-                                {!session && (
-                                    <>
-                                        <li>
-                                            <Link
-                                                href="/signin"
-                                                className="block w-full text-center italic bg-gray-900 py-3 rounded-lg text-white shadow-xl cursor-pointer"
-                                                onClick={() => setIsMenuOpen(false)}
-                                            >
-                                                Login
-                                            </Link>
-                                        </li>
-                                        <li>
-                                            <Link
-                                                href="/signup"
-                                                className="block w-full text-center italic bg-gray-900 py-3 rounded-lg text-white shadow-xl cursor-pointer"
-                                                onClick={() => setIsMenuOpen(false)}
-                                            >
-                                                Register
-                                            </Link>
-                                        </li>
-                                    </>
-                                )}
-                                {session && (
-                                    <li>
-                                        <LogoutButton />
-                                    </li>
-                                )}
-                            </ul>
-                        </div>
-                    </nav>
-                </div>
-            </header>
-        </>
+        </header>
     );
 };
 

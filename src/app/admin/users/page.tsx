@@ -21,29 +21,29 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
 
     return (
         <>
-            <PageHeader title="Users" />
-            <Search placeholder="Email or name" value={q} />
-            <Table columns={['Email', 'Name', 'Orders', 'Registered', 'Role']} empty={records.length === 0}>
+            <PageHeader title="Kullanıcılar" text="Yöneticiler panelin tamamına erişir. Kendi rolünüzü değiştiremezsiniz." />
+            <div className="mb-5"><Search placeholder="E-posta veya ad ara" value={q} /></div>
+            <Table columns={['E-posta', 'Ad soyad', 'Sipariş', 'Kayıt tarihi', 'Rol']} empty={records.length === 0}>
                 {records.map((record) => (
                     <tr key={record.id}>
                         <td className="font-medium">{record.email}</td>
                         <td>{[record.name, record.surname].filter(Boolean).join(' ') || '-'}</td>
                         <td>{record._count.orders}</td>
-                        <td>{formatDate(record.createdAt)}</td>
+                        <td className="whitespace-nowrap text-muted">{formatDate(record.createdAt)}</td>
                         <td>
                             <SelectField
                                 path={`users/${record.id}`}
                                 field="role"
-                                label={`Role of ${record.email}`}
+                                label={`${record.email} rolü`}
                                 value={record.role}
-                                options={['user', 'admin']}
+                                options={[['user', 'Müşteri'], ['admin', 'Yönetici']]}
                                 disabled={record.id === admin.id}
                             />
                         </td>
                     </tr>
                 ))}
             </Table>
-            <Pager page={page} totalPages={pageCount(total)} q={q} />
+            <Pager page={page} totalPages={pageCount(total)} params={{ q }} />
         </>
     )
 }

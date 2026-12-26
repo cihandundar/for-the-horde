@@ -10,7 +10,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     return adminRoute(async () => {
         const { resource } = await params;
         const create = Object.hasOwn(adminResources, resource) ? adminResources[resource].create : undefined;
-        if (!create) throw new AdminError("Not found", 404);
+        if (!create) throw new AdminError("Bulunamadı", 404);
         return create(await readBody(request));
     });
 }

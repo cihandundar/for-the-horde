@@ -44,39 +44,39 @@ export async function POST(request: NextRequest) {
     const session = await getServerSession(authOptions);
     const email = session?.user?.email;
     if (!email) {
-      return NextResponse.json({ error: 'Please log in to check out' }, { status: 401 });
+      return NextResponse.json({ error: 'Ödeme için lütfen giriş yapın' }, { status: 401 });
     }
 
     const body = await request.json().catch(() => null);
     const items: unknown = body?.items;
     if (!Array.isArray(items) || items.length === 0 || items.length > MAX_LINES || !items.every(isCheckoutLine)) {
-      return badRequest('Invalid cart');
+      return badRequest('Geçersiz sepet');
     }
 
     if (new Set(items.map((item) => item.id)).size !== items.length) {
-      return badRequest('Invalid cart');
+      return badRequest('Geçersiz sepet');
     }
 
     const settings = await getSettings();
     const shipping = settings.shippingOptions.find((option) => option.id === body.shippingId);
-    if (!shipping) return badRequest('Please select a shipping method');
+    if (!shipping) return badRequest('Lütfen bir kargo yöntemi seçin');
 
     const coupon = findCoupon(settings.coupons, body.couponCode);
-    if (body.couponCode && !coupon) return badRequest('Invalid coupon code');
+    if (body.couponCode && !coupon) return badRequest('Geçersiz kupon kodu');
     const discount = coupon?.percent ?? 0;
 
     const stripe = getStripe();
     if (!stripe) {
       console.error('STRIPE_SECRET_KEY is not configured');
-      return NextResponse.json({ error: 'Payment service not configured' }, { status: 503 });
+      return NextResponse.json({ error: 'Ödeme servisi ayarlanmamış' }, { status: 503 });
     }
 
     const products = await Promise.all(items.map((item) => getProduct(item.id)));
     const lines: { product: Product; quantity: number }[] = [];
     for (const [index, product] of products.entries()) {
-      if (!product) return badRequest('A product in your cart is no longer available');
+      if (!product) return badRequest('Sepetinizdeki bir ürün artık satışta değil');
       const { quantity } = items[index];
-      if (product.stock < quantity) return badRequest(`${product.name} is out of stock`);
+      if (product.stock < quantity) return badRequest(`${product.name} için yeterli stok yok`);
       lines.push({ product, quantity });
     }
 
@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
         price_data: {
           currency: 'usd',
           unit_amount: totals.taxCents,
-          product_data: { name: 'Tax', metadata: { kind: 'tax' } },
+          product_data: { name: 'Vergi', metadata: { kind: 'tax' } },
         },
       });
     }
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
     const checkout = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
-      locale: 'en',
+      locale: 'tr',
       shipping_address_collection: { allowed_countries: SHIPPING_COUNTRIES },
       phone_number_collection: { enabled: true },
       customer_email: email,

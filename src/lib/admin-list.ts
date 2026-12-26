@@ -1,3 +1,5 @@
+import { escapeRegex } from "@/lib/api";
+
 export const PAGE_SIZE = 20;
 
 export type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
@@ -17,7 +19,10 @@ export async function readListParams(searchParams: SearchParams) {
 export const pageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
 
 /** Case-insensitive "contains" filter for a Prisma query. */
-export const contains = (value: string) => ({ contains: value, mode: "insensitive" as const });
+export const contains = (value: string) => ({ contains: escapeRegex(value), mode: "insensitive" as const });
+
+/** The panel shows the store's local time, whatever the time zone of the server. */
+export const TIME_ZONE = "Europe/Istanbul";
 
 export const formatDate = (date: Date) =>
-    date.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+    date.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short", timeZone: TIME_ZONE });

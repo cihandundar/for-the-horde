@@ -1,8 +1,7 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import React from 'react'
-import { DeleteButton } from '@/components/admin/RowActions'
-import { PageHeader, Pager, Search, Table } from '@/components/admin/ui'
+import { DeleteButton, EditLink } from '@/components/admin/RowActions'
+import { LOW_STOCK, PageHeader, Pager, RowEnd, Search, StockBadge, Table, Tabs, Thumb } from '@/components/admin/ui'
 import { getAdmin } from '@/lib/admin'
 import { contains, pageCount, readListParams, type SearchParams } from '@/lib/admin-list'
 import { formatPrice } from '@/lib/format'
@@ -13,36 +12,42 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     if (!(await getAdmin())) redirect('/')
 
     const { q, page, paging } = await readListParams(searchParams)
-    const where = q ? { OR: [{ name: contains(q) }, { sku: contains(q) }, { brand: contains(q) }] } : {}
-    const [records, total] = await Promise.all([
+    const lowOnly = (await searchParams).stock === 'low'
+    const lowStock = { stock: { lte: LOW_STOCK } }
+    const search = q ? { OR: [{ name: contains(q) }, { sku: contains(q) }, { brand: contains(q) }] } : {}
+    const where = lowOnly ? { ...search, ...lowStock } : search
+    const [records, total, low] = await Promise.all([
         prismadb.products.findMany({ where, orderBy: { id: 'desc' }, ...paging }),
-        prismadb.products.count({ where }),
+        prismadb.products.count({ where: search }),
+        prismadb.products.count({ where: { ...search, ...lowStock } }),
     ])
 
     return (
         <>
-            <PageHeader title="Products" newHref="/admin/products/new" />
-            <Search placeholder="Name, SKU or brand" value={q} />
-            <Table columns={['', 'Name', 'Brand', 'Category', 'Price', 'Stock', 'Popular', '']} empty={records.length === 0}>
+            <PageHeader title="Ürünler" newHref="/admin/products/new" />
+            <Tabs tabs={[
+                { label: 'Tümü', href: `/admin/products${q && `?${new URLSearchParams({ q })}`}`, count: total, active: !lowOnly },
+                { label: 'Azalan stok', href: `/admin/products?${new URLSearchParams({ stock: 'low', ...(q && { q }) })}`, count: low, active: lowOnly },
+            ]} />
+            <div className="mb-5"><Search placeholder="Ad, SKU veya marka ara" value={q} hidden={{ stock: lowOnly ? 'low' : '' }} /></div>
+            <Table columns={['', 'Ürün', 'Marka', 'Kategori', 'Fiyat', 'Stok', 'Popüler', '']} empty={records.length === 0}>
                 {records.map(toProduct).map((record) => (
                     <tr key={record.id}>
-                        <td>{record.images[0] && <img src={record.images[0]} alt="" className="w-12 h-12 object-contain" />}</td>
-                        <td className="font-medium">{record.name}<div className="text-gray-500 font-normal">{record.sku}</div></td>
+                        <td className="w-20"><Thumb src={record.images[0]} /></td>
+                        <td className="font-medium">{record.name}<div className="text-sm text-muted font-normal">{record.sku}</div></td>
                         <td>{record.brand}</td>
                         <td>{record.category}</td>
-                        <td>{formatPrice(record.price)}</td>
-                        <td className={record.stock <= 0 ? 'text-red-600 font-medium' : ''}>{record.stock}</td>
-                        <td>{record.featured ? 'Yes' : 'No'}</td>
-                        <td>
-                            <div className="flex gap-3">
-                                <Link href={`/admin/products/${record.id}`} className="text-blue-600 hover:underline">Edit</Link>
-                                <DeleteButton path={`products/${record.id}`} name={record.name} />
-                            </div>
-                        </td>
+                        <td className="tabular-nums">{formatPrice(record.price)}</td>
+                        <td><StockBadge stock={record.stock} /></td>
+                        <td>{record.featured ? 'Evet' : '-'}</td>
+                        <RowEnd>
+                            <EditLink href={`/admin/products/${record.id}`} name={record.name} />
+                            <DeleteButton path={`products/${record.id}`} name={record.name} />
+                        </RowEnd>
                     </tr>
                 ))}
             </Table>
-            <Pager page={page} totalPages={pageCount(total)} q={q} />
+            <Pager page={page} totalPages={pageCount(lowOnly ? low : total)} params={{ q, stock: lowOnly ? 'low' : '' }} />
         </>
     )
 }

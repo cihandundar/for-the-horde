@@ -33,22 +33,22 @@ export async function PUT(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: 'Lütfen giriş yapın' }, { status: 401 });
     }
 
     const body = await req.json().catch(() => null);
-    if (!body || typeof body !== 'object') return badRequest('Invalid request');
+    if (!body || typeof body !== 'object') return badRequest('Geçersiz istek');
 
     const text = {} as Record<(typeof TEXT_FIELDS)[number], string | null>;
     for (const field of TEXT_FIELDS) {
       const value = body[field] ?? '';
-      if (typeof value !== 'string' || value.length > MAX_TEXT_LENGTH) return badRequest(`Invalid ${field}`);
+      if (typeof value !== 'string' || value.length > MAX_TEXT_LENGTH) return badRequest(`Geçersiz alan: ${field}`);
       text[field] = value.trim() || null;
     }
 
     const dateOfBirth = body.dateOfBirth ? new Date(body.dateOfBirth) : null;
     if (dateOfBirth && (Number.isNaN(dateOfBirth.getTime()) || dateOfBirth > new Date())) {
-      return badRequest('Invalid date of birth');
+      return badRequest('Geçersiz doğum tarihi');
     }
 
     const profileImage = body.profileImage || null;
@@ -58,7 +58,7 @@ export async function PUT(req: NextRequest) {
         profileImage.length > MAX_IMAGE_LENGTH ||
         !/^(https:\/\/|data:image\/(jpeg|png|gif|webp);base64,)/.test(profileImage))
     ) {
-      return badRequest('Invalid profile image');
+      return badRequest('Geçersiz profil görseli');
     }
 
     const values = [...Object.values(text), dateOfBirth, profileImage];
@@ -70,7 +70,7 @@ export async function PUT(req: NextRequest) {
       select: publicUser,
     });
 
-    return NextResponse.json({ message: 'Profile updated successfully', user });
+    return NextResponse.json({ message: 'Profil güncellendi', user });
   } catch (error) {
     return serverError('Profile update error', error);
   }
@@ -80,7 +80,7 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: 'Lütfen giriş yapın' }, { status: 401 });
     }
 
     const user = await prismadb.user.findUnique({
@@ -88,7 +88,7 @@ export async function GET() {
       select: publicUser,
     });
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Kullanıcı bulunamadı' }, { status: 404 });
     }
 
     return NextResponse.json({ user });

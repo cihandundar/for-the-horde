@@ -1,8 +1,10 @@
 "use client"
 import React from 'react'
-import { Autoplay, Navigation, Pagination } from 'swiper/modules'
+import { Navigation, Pagination } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
+import SectionHeader from '@/components/layout/SectionHeader'
 import ProductCard from '@/components/product/ProductCard'
+import ProductGrid from '@/components/product/ProductGrid'
 import { useProducts } from '@/components/product/useProducts'
 
 /** Shows the products marked as featured in the admin panel. */
@@ -12,24 +14,20 @@ export default function PopularProducts(): React.ReactElement | null {
     if (!loading && !error && products.length === 0) return null
 
     return (
-        <section className="py-[75px] bg-white sm:px-0 px-2">
-            <div className="container max-w-screen-xl mx-auto">
-                <div className="text-center text-4xl font-bold uppercase">Popular Products</div>
-                {loading && <div className='flex justify-center items-center py-10'><span className="loader"></span></div>}
-                {error && <p className="text-center text-red-600 mt-5">Products could not be loaded.</p>}
-
-                {products.length > 0 && (
+        <section className="section">
+            <div className="shell">
+                <SectionHeader title="Popüler ürünler" link={{ href: '/products', label: 'Tüm ürünler' }} />
+                {products.length === 0 ? <ProductGrid products={[]} loading={loading} error={error} empty="" /> : (
                     <Swiper
-                        modules={[Autoplay, Navigation, Pagination]}
-                        spaceBetween={20}
-                        autoplay={{ delay: 2500, disableOnInteraction: false }}
-                        rewind
-                        watchOverflow
+                        className="cardSlider"
+                        modules={[Navigation, Pagination]}
+                        spaceBetween={24}
                         navigation
                         pagination={{ clickable: true }}
                         breakpoints={{
-                            0: { slidesPerView: 1 },
-                            640: { slidesPerView: 2 },
+                            0: { slidesPerView: 1.25 },
+                            480: { slidesPerView: 2 },
+                            768: { slidesPerView: 3 },
                             1024: { slidesPerView: 4 },
                         }}
                     >

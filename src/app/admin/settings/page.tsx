@@ -10,7 +10,7 @@ export default async function AdminSettingsPage() {
 
     return (
         <>
-            <PageHeader title="Settings" />
+            <PageHeader title="Ayarlar" text="Vergi, kargo ve kuponlar. Değişiklikler sepet ve ödemede hemen geçerli olur." />
             <SettingsForm settings={await getSettings()} />
         </>
     )

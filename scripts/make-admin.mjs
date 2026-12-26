@@ -3,7 +3,7 @@ import { PrismaClient } from "../src/generated/prisma/index.js";
 
 const email = process.argv[2];
 if (!email) {
-    console.error("Usage: npm run make-admin -- user@example.com");
+    console.error("Kullanım: npm run make-admin -- user@example.com");
     process.exit(1);
 }
 
@@ -11,10 +11,10 @@ const prisma = new PrismaClient();
 try {
     const { count } = await prisma.user.updateMany({ where: { email }, data: { role: "admin" } });
     if (count === 0) {
-        console.error("No user with this email. Register on the site first.");
+        console.error("Bu e-posta ile kullanıcı yok. Önce siteden kayıt olun.");
         process.exitCode = 1;
     } else {
-        console.log("Done. Log out and log in again to see the Admin link.");
+        console.log("Tamam. Admin linkini görmek için çıkış yapıp tekrar giriş yapın.");
     }
 } finally {
     await prisma.$disconnect();

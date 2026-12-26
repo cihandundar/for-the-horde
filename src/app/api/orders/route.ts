@@ -13,7 +13,7 @@ async function getCurrentUser() {
   return email ? prismadb.user.findUnique({ where: { email }, select: { id: true, email: true } }) : null;
 }
 
-const unauthorized = () => NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+const unauthorized = () => NextResponse.json({ error: 'Lütfen giriş yapın' }, { status: 401 });
 
 export async function GET() {
   try {
@@ -40,27 +40,27 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => null);
     const sessionId: unknown = body?.sessionId;
     if (typeof sessionId !== 'string' || !/^cs_\w+$/.test(sessionId)) {
-      return NextResponse.json({ error: 'Invalid session' }, { status: 400 });
+      return NextResponse.json({ error: 'Geçersiz oturum' }, { status: 400 });
     }
 
     const stripe = getStripe();
     if (!stripe) {
-      return NextResponse.json({ error: 'Payment service not configured' }, { status: 503 });
+      return NextResponse.json({ error: 'Ödeme servisi ayarlanmamış' }, { status: 503 });
     }
 
     const checkout = await stripe.checkout.sessions.retrieve(sessionId);
     if (checkout.metadata?.email !== user.email) {
-      return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Sipariş bulunamadı' }, { status: 404 });
     }
     if (checkout.payment_status !== 'paid') {
-      return NextResponse.json({ error: 'Payment has not been completed' }, { status: 402 });
+      return NextResponse.json({ error: 'Ödeme tamamlanmamış' }, { status: 402 });
     }
 
     const created = await recordPaidOrder(stripe, checkout);
     return NextResponse.json({ orderId: sessionId, created }, { status: created ? 201 : 200 });
   } catch (error) {
     if (error instanceof Stripe.errors.StripeInvalidRequestError) {
-      return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Sipariş bulunamadı' }, { status: 404 });
     }
     return serverError('Order create error', error);
   }

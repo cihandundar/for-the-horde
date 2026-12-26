@@ -3,7 +3,7 @@ import bcrypt from "bcrypt";
 import { isUniqueViolation, isValidEmail, serverError } from "@/lib/api";
 import prismadb from "@/lib/prismadb";
 
-const alreadyExists = () => NextResponse.json({ error: "User already exists" }, { status: 409 });
+const alreadyExists = () => NextResponse.json({ error: "Bu e-posta ile kayıtlı bir hesap var" }, { status: 409 });
 
 export async function POST(req: Request) {
     try {
@@ -12,11 +12,11 @@ export async function POST(req: Request) {
         const password: unknown = body?.password;
 
         if (!isValidEmail(email)) {
-            return NextResponse.json({ error: "Please enter a valid email" }, { status: 400 });
+            return NextResponse.json({ error: "Lütfen geçerli bir e-posta yazın" }, { status: 400 });
         }
         // bcrypt silently ignores everything after 72 bytes.
         if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password) > 72) {
-            return NextResponse.json({ error: "Password must be between 8 and 72 characters" }, { status: 400 });
+            return NextResponse.json({ error: "Şifre 8 ile 72 karakter arasında olmalı" }, { status: 400 });
         }
 
         const existing = await prismadb.user.findUnique({ where: { email }, select: { id: true } });

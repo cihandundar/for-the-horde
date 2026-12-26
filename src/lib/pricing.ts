@@ -20,9 +20,9 @@ export interface StoreSettings {
 export const DEFAULT_SETTINGS: StoreSettings = {
     taxPercent: 18,
     shippingOptions: [
-        { id: "fast", name: "Fast Shipping", price: 15 },
-        { id: "standard", name: "Standard Shipping", price: 7 },
-        { id: "free", name: "Free Shipping", price: 0 },
+        { id: "fast", name: "Hızlı Kargo", price: 15 },
+        { id: "standard", name: "Standart Kargo", price: 7 },
+        { id: "free", name: "Ücretsiz Kargo", price: 0 },
     ],
     coupons: [5, 10, 15, 20, 25, 30].map((percent) => ({ code: `SPIN${percent}`, percent })),
 };

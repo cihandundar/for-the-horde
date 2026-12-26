@@ -10,9 +10,9 @@ export default async function PrivacyPage() {
 
     return (
         <>
-            <Breadcrumb title="Privacy Policy" />
-            <section className="py-[75px] px-4 bg-white">
-                <RichText text={privacy} className="max-w-screen-md mx-auto text-lg" />
+            <Breadcrumb title="Gizlilik Politikası" />
+            <section className="shell section">
+                <RichText text={privacy} className="max-w-[70ch] text-lg" />
             </section>
         </>
     )

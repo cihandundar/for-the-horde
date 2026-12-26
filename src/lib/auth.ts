@@ -13,7 +13,7 @@ export const authOptions: AuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error("Missing credentials");
+          throw new Error("E-posta ve şifre gerekli");
         }
 
         const user = await prismadb.user.findUnique({
@@ -21,13 +21,13 @@ export const authOptions: AuthOptions = {
         });
 
         if (!user || !user.hashedPassword) {
-          throw new Error("Invalid credentials");
+          throw new Error("E-posta veya şifre hatalı");
         }
 
         const isValid = await bcrypt.compare(credentials.password, user.hashedPassword);
 
         if (!isValid) {
-          throw new Error("Invalid credentials");
+          throw new Error("E-posta veya şifre hatalı");
         }
 
         return { id: user.id, email: user.email, name: user.name, role: user.role };

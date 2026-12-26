@@ -9,14 +9,14 @@ export async function POST(request: NextRequest) {
     const email = typeof body?.email === 'string' ? body.email.trim() : '';
     const message = typeof body?.message === 'string' ? body.message.trim() : '';
 
-    if (!name || name.length > 100) return NextResponse.json({ error: 'Please enter your name' }, { status: 400 });
-    if (!isValidEmail(email)) return NextResponse.json({ error: 'Please enter a valid email' }, { status: 400 });
+    if (!name || name.length > 100) return NextResponse.json({ error: 'Lütfen adınızı yazın' }, { status: 400 });
+    if (!isValidEmail(email)) return NextResponse.json({ error: 'Lütfen geçerli bir e-posta yazın' }, { status: 400 });
     if (!message || message.length > 5000) {
-      return NextResponse.json({ error: 'Message must be between 1 and 5000 characters' }, { status: 400 });
+      return NextResponse.json({ error: 'Mesaj 1 ile 5000 karakter arasında olmalı' }, { status: 400 });
     }
 
     await prismadb.contactMessage.create({ data: { name, email, message } });
-    return NextResponse.json({ message: 'Message received' }, { status: 201 });
+    return NextResponse.json({ message: 'Mesaj alındı' }, { status: 201 });
   } catch (error) {
     return serverError('Contact error', error);
   }

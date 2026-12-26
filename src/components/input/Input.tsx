@@ -1,71 +1,37 @@
 import React, { ChangeEvent, useId } from 'react'
 
+type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+
 interface InputProps {
+    label: string
     value: string
-    onChange: (value: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void
+    onChange: (event: ChangeEvent<Field>) => void
     disabled?: boolean
     type?: string
-    label?: string
     name?: string
     required?: boolean
     autoComplete?: string
     minLength?: number
+    hint?: string
+    /** Shows a multi-line field with this many lines. */
+    rows?: number
+    /** Shows a select. Pass its <option> elements. */
+    children?: React.ReactNode
 }
 
-
-export default function Input({
-    value, onChange, disabled, type = "text", label, name, required = true, autoComplete, minLength
-}: InputProps) {
+export default function Input({ label, hint, type = 'text', required = true, rows, minLength, children, ...rest }: InputProps) {
     const id = useId()
+    const props = { ...rest, id, required, className: 'field', 'aria-describedby': hint ? `${id}-hint` : undefined }
+
     return (
-        <div className="relative w-full">
-            <input
-                value={value}
-                onChange={onChange}
-                type={type}
-                disabled={disabled}
-                name={name}
-                id={id}
-                required={required}
-                autoComplete={autoComplete}
-                minLength={minLength}
-                placeholder=""
-                className="outline-none p-4 border-2 border-neutral-300 w-full rounded-md peer focus:border-neutral-900"
-            />
-            <label
-                htmlFor={id}
-                className="
-                  capitalize
-                  absolute
-                  left-4
-                  top-4
-                  text-base
-                  pointer-events-none
-                  bg-white
-                  px-1
-                  transition-all
-                  duration-200
-                  ease-in-out
-                  peer-placeholder-shown:top-4
-                  peer-placeholder-shown:left-4
-                  peer-placeholder-shown:text-base
-                  peer-placeholder-shown:scale-100
-                  peer-focus:-top-2
-                  peer-focus:left-3
-                  peer-focus:text-xs
-                  peer-focus:scale-90
-                  peer-focus:bg-white
-                  peer-focus:px-1
-                  peer-[&:not(:placeholder-shown)]:-top-2
-                  peer-[&:not(:placeholder-shown)]:left-3
-                  peer-[&:not(:placeholder-shown)]:text-xs
-                  peer-[&:not(:placeholder-shown)]:scale-90
-                  peer-[&:not(:placeholder-shown)]:bg-white
-                  peer-[&:not(:placeholder-shown)]:px-1
-                "
-            >
-                {label}
-            </label>
+        <div className="w-full text-left">
+            <label htmlFor={id} className="block font-medium mb-1.5">{label}</label>
+            {children
+                ? <select {...props}>{children}</select>
+                : rows
+                    ? <textarea {...props} rows={rows} />
+                    : <input {...props} type={type} minLength={minLength} />}
+            {hint && <p id={`${id}-hint`} className="text-sm text-muted mt-1.5">{hint}</p>}
         </div>
     )
 }

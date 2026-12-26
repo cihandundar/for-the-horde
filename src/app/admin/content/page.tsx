@@ -10,7 +10,7 @@ export default async function AdminContentPage() {
 
     return (
         <>
-            <PageHeader title="Site content" />
+            <PageHeader title="Site içeriği" text="Mağazadaki metin ve görselleri buradan düzenleyin." />
             {/* Not getContent(): editing the fallback after a database error would overwrite the saved texts. */}
             <ContentForm content={await readContent()} />
         </>

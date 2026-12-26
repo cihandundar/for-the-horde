@@ -1,42 +1,24 @@
-"use client"
-
-import { useState } from "react"
+import React from "react"
+import { FiPlus } from "react-icons/fi"
+import SectionHeader from "@/components/layout/SectionHeader"
 import type { FaqItem } from "@/lib/content"
 
 export default function Accordion({ items }: { items: FaqItem[] }) {
-    const [openIndex, setOpenIndex] = useState<number | null>(null)
-
-    const toggle = (index: number) => {
-        setOpenIndex(prev => (prev === index ? null : index))
-    }
-
     return (
-
-        <section id="faq" className="scroll-mt-24 py-[75px] bg-white sm:px-0 px-2">
-            <div className="text-4xl text-center font-bold mb-5">
-                FAQ
-            </div>
-
-            <div className="grid grid-cols-12 gap-4 max-w-screen-xl mx-auto mt-10">
-                {items.map((item, index) => (
-                    <div key={index} className="col-span-12 md:col-span-6 border border-gray-300 rounded-lg overflow-hidden ">
-                        <button
-                            onClick={() => toggle(index)}
-                            className="w-full text-left py-4 px-6 font-semibold flex justify-between items-center cursor-pointer bg-gray-100 hover:bg-gray-200 transition-colors"
-                        >
-                            {item.question}
-                            <span className={`transition-transform duration-300 ${openIndex === index ? "rotate-180" : ""}`}>
-                                ▼
-                            </span>
-                        </button>
-                        <div
-                            className={`overflow-hidden transition-all duration-300 px-6 ${openIndex === index ? "max-h-96 overflow-y-auto py-2" : "max-h-0"
-                                }`}
-                        >
-                            <p className="text-gray-700 whitespace-pre-line">{item.answer}</p>
-                        </div>
-                    </div>
-                ))}
+        <section id="faq" className="section scroll-mt-16">
+            <div className="shell grid lg:grid-cols-[1fr_2fr] gap-x-16">
+                <SectionHeader title="Sıkça sorulan sorular" />
+                <div className="border-t border-line">
+                    {items.map((item, index) => (
+                        <details key={index} name="faq" className="group border-b border-line">
+                            <summary className="flex items-center justify-between gap-6 py-5 text-lg font-semibold list-none [&::-webkit-details-marker]:hidden">
+                                {item.question}
+                                <FiPlus aria-hidden className="shrink-0 text-xl text-brand transition-transform group-open:rotate-45" />
+                            </summary>
+                            <p className="text-muted pb-6 max-w-[65ch] whitespace-pre-line">{item.answer}</p>
+                        </details>
+                    ))}
+                </div>
             </div>
         </section>
     )

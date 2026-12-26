@@ -8,7 +8,7 @@ export async function GET(
 ) {
     try {
         const product = await getProduct((await params).id);
-        if (!product) return NextResponse.json({ error: "Product not found" }, { status: 404 });
+        if (!product) return NextResponse.json({ error: "Ürün bulunamadı" }, { status: 404 });
         return NextResponse.json({ product });
     } catch (error) {
         return serverError("Product detail error", error);
